@@ -1,5 +1,6 @@
 import { usePermission } from "@/hooks/usePermission";
 import { useAuth } from "@/hooks/useAuth";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { useTheme } from "@/components/theme/theme-context";
 import { ACTIONS } from "@/constants/permissions";
 import { ROLE_LABELS } from "@/constants/roles";
@@ -48,9 +49,13 @@ export function SettingsPage() {
         <CardContent className="p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-secondary/40 rounded-xl border border-border">
             <div className="flex items-center gap-3.5">
-              <div className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground font-black text-base shadow-xs select-none">
-                {user?.name?.charAt(0) || "م"}
-              </div>
+              <UserAvatar
+                userId={user?.id}
+                name={user?.name}
+                showStatusDot
+                className="size-13"
+                fallbackClassName="font-black text-base"
+              />
               <div>
                 <p className="text-sm font-extrabold text-foreground">{user?.name || "مدير النظام"}</p>
                 <p className="text-xs text-muted-foreground font-medium">

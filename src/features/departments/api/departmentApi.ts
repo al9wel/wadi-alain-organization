@@ -44,9 +44,13 @@ export const departmentApi = {
     return response.data;
   },
 
-  activateDepartment: async (id: number | string): Promise<ApiResponse<Department>> => {
+  activateDepartment: async (
+    id: number | string,
+    activateUsers = false
+  ): Promise<ApiResponse<Department>> => {
     const response = await apiClient.patch<ApiResponse<Department>>(
-      `/departments/${id}/activate`
+      `/departments/${id}/activate`,
+      { activate_users: activateUsers }
     );
     return response.data;
   },

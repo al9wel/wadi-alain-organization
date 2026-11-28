@@ -50,6 +50,10 @@ interface ConfirmDeactivateState {
 export const DepartmentActions = ({ department }: DepartmentActionsProps) => {
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isActivateDialogOpen, setIsActivateDialogOpen] = useState(false);
+  const [activatingMode, setActivatingMode] = useState<"only" | "with_users" | null>(
+    null
+  );
   const [confirmDeactivate, setConfirmDeactivate] = useState<ConfirmDeactivateState | null>(null);
 
   const canUpdate = usePermission(ACTIONS.UPDATE_DEPARTMENT);
@@ -95,11 +99,26 @@ export const DepartmentActions = ({ department }: DepartmentActionsProps) => {
         }
       );
     } else {
-      activateDept(department.id, {
-        onSuccess: (res) => toast.success(res.message || "تم تفعيل القسم بنجاح"),
-        onError: (err: Error) => toast.error(err.message || "تعذر تفعيل القسم"),
-      });
+      setIsActivateDialogOpen(true);
     }
+  };
+
+  const handleConfirmActivate = (activateUsers: boolean) => {
+    setActivatingMode(activateUsers ? "with_users" : "only");
+    activateDept(
+      { id: department.id, activateUsers },
+      {
+        onSuccess: (res) => {
+          setActivatingMode(null);
+          setIsActivateDialogOpen(false);
+          toast.success(res.message || "تم تفعيل القسم بنجاح");
+        },
+        onError: (err: Error) => {
+          setActivatingMode(null);
+          toast.error(err.message || "تعذر تفعيل القسم");
+        },
+      }
+    );
   };
 
   const handleConfirmDeactivate = () => {
@@ -332,6 +351,83 @@ export const DepartmentActions = ({ department }: DepartmentActionsProps) => {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Confirm Activate Department (With or Without Users) Dialog */}
+      <Dialog
+        open={isActivateDialogOpen}
+        onOpenChange={(next) => {
+          if (!next && !isActivating) setIsActivateDialogOpen(false);
+        }}
+      >
+        <DialogContent className="max-w-[500px] p-6 sm:p-7 rounded-3xl" dir="rtl">
+          <DialogHeader className="text-right space-y-3">
+            <div className="flex items-center gap-3.5">
+              <div className="size-12 rounded-2xl bg-[var(--feedback-success-bg)] text-[var(--feedback-success-fg)] flex items-center justify-center shrink-0">
+                <Power className="size-6" />
+              </div>
+              <div>
+                <DialogTitle className="text-lg sm:text-xl font-extrabold text-foreground">
+                  تفعيل القسم
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                  قسم: {department.name}
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <div className="space-y-4 pt-2">
+            <div className="rounded-2xl border border-border bg-surface-alt/60 p-4 text-xs sm:text-sm leading-relaxed text-foreground font-medium">
+              هل تريد تفعيل هذا القسم مع جميع الموظفين التابعين له، أم تفعيل القسم فقط دون تغيير حالة الموظفين؟
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setIsActivateDialogOpen(false)}
+                disabled={isActivating}
+                className="h-11 px-4 rounded-xl font-bold text-xs sm:text-sm cursor-pointer"
+              >
+                إلغاء
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleConfirmActivate(false)}
+                disabled={isActivating}
+                className="h-11 px-4 rounded-xl border-border font-bold text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-2"
+              >
+                {isActivating && activatingMode === "only" ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>جاري التفعيل...</span>
+                  </>
+                ) : (
+                  <span>تفعيل القسم فقط</span>
+                )}
+              </Button>
+
+              <Button
+                type="button"
+                onClick={() => handleConfirmActivate(true)}
+                disabled={isActivating}
+                className="h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-2"
+              >
+                {isActivating && activatingMode === "with_users" ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>جاري التفعيل...</span>
+                  </>
+                ) : (
+                  <span>تفعيل القسم مع الموظفين</span>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Confirm Deactivate Department With Active Users Dialog */}
       <Dialog

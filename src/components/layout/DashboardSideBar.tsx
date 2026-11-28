@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import {
   Home,
   FolderLock,
@@ -16,6 +16,7 @@ import { ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { useLogout } from "@/features/auth/hooks/useLogout";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import {
   Sidebar,
   SidebarHeader,
@@ -218,18 +219,28 @@ export function DashboardSideBar() {
       </SidebarContent>
 
       {/* User Profile & Logout Footer */}
-      <SidebarFooter className="border-t border-border p-4 space-y-3 bg-card">
-        <div className="flex items-center gap-3 px-1">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-sm shadow-xs select-none">
-            {user?.name?.charAt(0) || "م"}
-          </div>
-          <div className="truncate flex-1">
-            <p className="text-sm font-bold text-foreground truncate">{user?.name || "مدير النظام"}</p>
-            <p className="text-xs text-muted-foreground font-medium truncate">
+      <SidebarFooter className="border-t border-border p-3.5 space-y-2.5 bg-card">
+        <Link
+          to={ROUTES.DASHBOARD.PROFILE}
+          onClick={handleNavClick}
+          className="flex items-center gap-3 p-2 rounded-2xl bg-surface-alt/60 hover:bg-secondary/70 border border-border/70 hover:border-[#020066]/40 dark:hover:border-blue-400/50 transition-all"
+        >
+          <UserAvatar
+            userId={user?.id}
+            name={user?.name}
+            showStatusDot
+            className="size-10"
+            fallbackClassName="text-sm"
+          />
+          <div className="truncate flex-1 text-right">
+            <p className="text-sm font-extrabold text-foreground truncate">
+              {user?.name || "مدير النظام"}
+            </p>
+            <p className="text-[11px] text-muted-foreground font-bold truncate">
               {user?.department || user?.role || "ADMIN"}
             </p>
           </div>
-        </div>
+        </Link>
 
         <Button
           variant="outline"

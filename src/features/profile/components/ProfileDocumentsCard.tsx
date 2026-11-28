@@ -35,15 +35,28 @@ interface ProfileDocumentsCardProps {
 const REQUIRED_DOCS = [
   {
     key: "الصورة الشخصية",
+    matchKeys: ["الصورة الشخصية"],
     subtitle: "صورة واضحة للوجه · JPG أو PNG حتى 5 MB",
   },
   {
-    key: "الهوية الشخصية",
+    key: "الهوية",
+    matchKeys: ["الهوية"],
     subtitle: "نسخة واضحة من البطاقة الشخصية أو الجواز · PDF أو صورة",
   },
   {
     key: "السيرة الذاتية",
-    subtitle: "ملف السيرة الذاتية أو آخر مؤهل علمي · PDF أو DOCX",
+    matchKeys: ["السيرة الذاتية"],
+    subtitle: "ملف السيرة الذاتية المحدثة · PDF أو DOCX",
+  },
+  {
+    key: "تقرير/فحص طبي",
+    matchKeys: ["تقرير/فحص طبي", "فحص طبي", "تقرير طبي"],
+    subtitle: "تقرير الفحص الطبي المعتمد · PDF أو صورة حتى 5 MB",
+  },
+  {
+    key: "آخر شهادة علمية حاصل عليها",
+    matchKeys: ["آخر شهادة", "اخر شهادة", "شهادة علمية"],
+    subtitle: "نسخة من آخر مؤهل علمي معتمد · PDF أو صورة",
   },
 ] as const;
 
@@ -67,14 +80,18 @@ export const ProfileDocumentsCard = ({
 
   const attachments = attachmentsData?.data ?? [];
 
-  // Calculate profile completion (3 core info items + 3 required documents = 6)
+  // Calculate profile completion (3 core info items + 5 required documents = 8)
   const missingRequiredDocs = REQUIRED_DOCS.filter(
-    (req) => !attachments.some((att) => att.name.includes(req.key))
+    (req) =>
+      !attachments.some((att) =>
+        req.matchKeys.some((keyword) => att.name.includes(keyword))
+      )
   );
+  const totalSteps = 3 + REQUIRED_DOCS.length;
   const baseCompleted = 2 + (hasEmail ? 1 : 0);
   const docsCompleted = REQUIRED_DOCS.length - missingRequiredDocs.length;
-  const completedCount = Math.min(6, baseCompleted + docsCompleted);
-  const completionPercent = Math.round((completedCount / 6) * 100);
+  const completedCount = Math.min(totalSteps, baseCompleted + docsCompleted);
+  const completionPercent = Math.round((completedCount / totalSteps) * 100);
 
   const openUploadDialog = (presetTitle = "") => {
     setDocTitle(presetTitle);
@@ -188,7 +205,7 @@ export const ProfileDocumentsCard = ({
                 لديك {missingRequiredDocs.length} متطلبات يُنصح باستكمالها
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                ارفع صورتك الشخصية وصورة الهوية والسيرة الذاتية لإكمال ملفك الشخصي في الأرشيف.
+                ارفع المستندات الشخصية الأساسية (الصورة الشخصية، الهوية، السيرة الذاتية، التقرير الطبي، وآخر شهادة علمية) لإكمال ملفك الشخصي في الأرشيف.
               </p>
             </div>
           </div>
@@ -199,7 +216,9 @@ export const ProfileDocumentsCard = ({
                 <span className="text-foreground">
                   اكتمال الملف الشخصي · {completionPercent}%
                 </span>
-                <span className="text-muted-foreground">{completedCount} من 6</span>
+                <span className="text-muted-foreground">
+                  {completedCount} من {totalSteps}
+                </span>
               </div>
               <div className="h-2 w-full rounded-full bg-card overflow-hidden">
                 <div
