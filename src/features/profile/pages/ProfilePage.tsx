@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { ROLE_LABELS } from "@/constants/roles";
 import { ROUTES } from "@/constants/routes";
 import ErrorState from "@/app/pages/ErrorState";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { useProfile } from "../hooks/useProfile";
 import { EditProfileDialog } from "../components/EditProfileDialog";
 import { ProfileDocumentsCard } from "../components/ProfileDocumentsCard";
@@ -91,11 +92,13 @@ export const ProfilePage = () => {
         <div className="relative px-6 sm:px-8 pb-6">
           {/* Avatar overlapping the cover */}
           <div className="relative -mt-12 mb-4 inline-flex">
-            <div className="size-24 rounded-full bg-[#020066] border-[5px] border-card flex items-center justify-center shadow-sm select-none">
-              <span className="text-2xl sm:text-3xl font-extrabold text-[#cd9933]">
-                {getDottedInitials(profile.name)}
-              </span>
-            </div>
+            <UserAvatar
+              userId={profile.id}
+              name={profile.name}
+              fallbackText={getDottedInitials(profile.name)}
+              className="size-24 sm:size-28 rounded-full border-4 border-card ring-2 ring-[#020066]/85 dark:ring-blue-400/80 shadow-md bg-[#020066]"
+              fallbackClassName="text-2xl sm:text-3xl font-extrabold text-[#cd9933]"
+            />
             <div className="absolute bottom-1 left-0 size-7 rounded-full bg-[#cd9933] border-2 border-card flex items-center justify-center text-white">
               <Camera className="size-3.5" />
             </div>
