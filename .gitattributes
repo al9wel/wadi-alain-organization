@@ -1,0 +1,2 @@
+# Exclude tool config files from GitHub Linguist language statistics
+eslint.config.js linguist-detectable=false
