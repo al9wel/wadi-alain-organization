@@ -115,18 +115,9 @@ export function LoginForm({ onForgotPassword }: LoginFormProps) {
             name="password"
             render={({ field }) => (
               <FormItem className="space-y-1.5 text-right">
-                <div className="flex items-center justify-between">
-                  <FormLabel className="text-xs font-bold text-foreground">
-                    كلمة المرور
-                  </FormLabel>
-                  <button
-                    type="button"
-                    onClick={onForgotPassword}
-                    className="text-xs font-bold text-primary hover:underline cursor-pointer"
-                  >
-                    نسيت كلمة المرور؟
-                  </button>
-                </div>
+                <FormLabel className="text-xs font-bold text-foreground">
+                  كلمة المرور
+                </FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Input
@@ -158,26 +149,36 @@ export function LoginForm({ onForgotPassword }: LoginFormProps) {
             )}
           />
 
-          {/* Remember Me Checkbox */}
-          <FormField
-            control={form.control}
-            name="rememberMe"
-            render={({ field }) => (
-              <FormItem className="flex items-center gap-2.5 space-y-0 text-right">
-                <FormControl>
-                  <Checkbox
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    disabled={loginMutation.isPending}
-                    className="data-[state=checked]:bg-primary data-[state=checked]:border-primary rounded-md size-4"
-                  />
-                </FormControl>
-                <FormLabel className="text-xs font-medium text-muted-foreground cursor-pointer select-none">
-                  تذكر تسجيل دخولي
-                </FormLabel>
-              </FormItem>
-            )}
-          />
+          {/* Remember Me + Forgot Password Row */}
+          <div className="flex items-center justify-between gap-2">
+            <FormField
+              control={form.control}
+              name="rememberMe"
+              render={({ field }) => (
+                <FormItem className="flex items-center gap-2.5 space-y-0 text-right">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={loginMutation.isPending}
+                      className="data-[state=checked]:bg-primary data-[state=checked]:border-primary rounded-md size-4"
+                    />
+                  </FormControl>
+                  <FormLabel className="text-xs font-medium text-muted-foreground cursor-pointer select-none">
+                    تذكر تسجيل دخولي
+                  </FormLabel>
+                </FormItem>
+              )}
+            />
+
+            <button
+              type="button"
+              onClick={onForgotPassword}
+              className="text-xs font-bold text-primary hover:underline cursor-pointer"
+            >
+              نسيت كلمة المرور؟
+            </button>
+          </div>
 
           {/* Submit Button */}
           <Button

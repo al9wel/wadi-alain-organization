@@ -2,12 +2,18 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { departmentApi } from "../api/departmentApi";
 import type { ApiResponse, Department, DepartmentStats, PaginatedResponse } from "@/types";
 
+interface ActivateDepartmentVariables {
+  id: number | string;
+  activateUsers?: boolean;
+}
+
 export const useActivateDepartment = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: number | string) => departmentApi.activateDepartment(id),
-    onMutate: async (id: number | string) => {
+    mutationFn: ({ id, activateUsers = false }: ActivateDepartmentVariables) =>
+      departmentApi.activateDepartment(id, activateUsers),
+    onMutate: async ({ id }: ActivateDepartmentVariables) => {
       await queryClient.cancelQueries({ queryKey: ["departments"] });
 
       const previousQueries = queryClient.getQueriesData<PaginatedResponse<Department>>({
@@ -49,7 +55,7 @@ export const useActivateDepartment = () => {
 
       return { previousQueries, previousStats };
     },
-    onError: (_error, _id, context) => {
+    onError: (_error, _variables, context) => {
       if (context?.previousQueries) {
         context.previousQueries.forEach(([queryKey, data]) => {
           queryClient.setQueryData(queryKey, data);
@@ -59,7 +65,7 @@ export const useActivateDepartment = () => {
         queryClient.setQueryData(["departments", "stats"], context.previousStats);
       }
     },
-    onSuccess: (_response, id) => {
+    onSuccess: (_response, { id }) => {
       queryClient.setQueriesData<PaginatedResponse<Department>>(
         { queryKey: ["departments"] },
         (old) => {
@@ -80,6 +86,9 @@ export const useActivateDepartment = () => {
         refetchType: "inactive",
       });
       queryClient.invalidateQueries({ queryKey: ["departments", "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["users", "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["activity-logs"] });
     },
   });
 };

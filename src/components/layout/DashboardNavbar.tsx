@@ -1,6 +1,7 @@
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/useAuth";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
@@ -12,8 +13,17 @@ export function DashboardNavbar() {
     if (location.pathname === ROUTES.DASHBOARD.SETTINGS) {
       return "الإعدادات";
     }
-    if (location.pathname === ROUTES.DASHBOARD.USERS) {
+    if (location.pathname === ROUTES.DASHBOARD.PROFILE) {
+      return "الملف الشخصي";
+    }
+    if (location.pathname === ROUTES.DASHBOARD.USER_ATTACHMENTS) {
+      return "ملحقات المستخدمين";
+    }
+    if (location.pathname.startsWith(ROUTES.DASHBOARD.USERS)) {
       return "المستخدمون";
+    }
+    if (location.pathname === ROUTES.DASHBOARD.ACTIVITY_LOGS) {
+      return "سجل النشاط";
     }
     if (location.pathname === ROUTES.DASHBOARD.DEPARTMENTS) {
       return "الأقسام";
@@ -42,19 +52,26 @@ export function DashboardNavbar() {
         <ThemeToggle />
 
         {/* User Chip */}
-        <div className="flex items-center gap-2.5 pl-1 sm:pl-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-sm shadow-xs select-none">
-            {user?.name?.charAt(0) || "م"}
-          </div>
+        <Link
+          to={ROUTES.DASHBOARD.PROFILE}
+          className="flex items-center gap-2.5 rounded-full py-1 pr-1.5 pl-1.5 sm:pl-3.5 bg-surface-alt/70 hover:bg-secondary/80 border border-border/80 hover:border-[#020066]/40 dark:hover:border-blue-400/50 transition-all"
+        >
+          <UserAvatar
+            userId={user?.id}
+            name={user?.name}
+            showStatusDot
+            className="size-9"
+            fallbackClassName="text-xs"
+          />
           <div className="hidden sm:flex flex-col text-right">
-            <span className="text-xs font-bold text-foreground truncate max-w-[120px]">
+            <span className="text-xs font-extrabold text-foreground truncate max-w-[120px] leading-tight">
               {user?.name || "مدير النظام"}
             </span>
-            <span className="text-[10px] text-muted-foreground truncate max-w-[120px]">
+            <span className="text-[10px] font-bold text-muted-foreground truncate max-w-[120px] leading-tight mt-0.5">
               {user?.department || user?.role || "ADMIN"}
             </span>
           </div>
-        </div>
+        </Link>
       </div>
     </header>
   );
