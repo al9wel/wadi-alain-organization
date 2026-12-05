@@ -15,9 +15,18 @@ import {
   ChevronsRight,
   ChevronsLeft,
   FolderSearch,
+  Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useDepartments } from "@/features/departments/hooks/useDepartments";
 import { cn } from "@/lib/utils";
 import type { BackendUser, UserStats } from "@/types";
 
@@ -33,6 +42,8 @@ export function DataTable<TData extends BackendUser, TValue>({
   stats,
 }: DataTableProps<TData, TValue>) {
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const { data: departmentsData } = useDepartments();
+  const departmentsList = departmentsData?.data ?? [];
 
   const table = useReactTable({
     data,
@@ -52,6 +63,8 @@ export function DataTable<TData extends BackendUser, TValue>({
   });
 
   const activeFilter = (table.getColumn("is_active")?.getFilterValue() as string) ?? "all";
+  const departmentFilter =
+    (table.getColumn("department_filter")?.getFilterValue() as string) ?? "all";
   const totalCount = stats?.users_count ?? data.length;
   const activeCount = stats?.active_users_count ?? data.filter((u) => u.is_active).length;
   const inactiveCount = stats?.inactive_users_count ?? data.filter((u) => !u.is_active).length;
@@ -63,9 +76,9 @@ export function DataTable<TData extends BackendUser, TValue>({
       className="bg-card border border-border rounded-3xl overflow-hidden shadow-xs"
       dir="rtl"
     >
-      {/* Toolbar: Tabs + Search */}
-      <div className="p-4 sm:px-6 pt-5 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="inline-flex items-center gap-1 p-1 bg-[#f3f3f6] dark:bg-muted/50 rounded-xl shrink-0 self-start sm:self-auto">
+      {/* Toolbar: Status Tabs + Department Filter + Search (matching Figma 1:2247) */}
+      <div className="p-4 sm:px-6 pt-5 pb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="inline-flex items-center gap-1 p-1 bg-[#f3f3f6] dark:bg-muted/50 rounded-xl shrink-0 self-start lg:self-auto">
           <button
             type="button"
             onClick={() => table.getColumn("is_active")?.setFilterValue(undefined)}
@@ -104,16 +117,45 @@ export function DataTable<TData extends BackendUser, TValue>({
           </button>
         </div>
 
-        <div className="relative w-full sm:w-[260px]">
-          <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-          <Input
-            placeholder="البحث عن طريق الاسم..."
-            value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
-            onChange={(event) =>
-              table.getColumn("name")?.setFilterValue(event.target.value)
-            }
-            className="h-10 pr-10 pl-4 text-xs rounded-xl bg-card border-border shadow-none"
-          />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          {/* Department Filter Select matching Figma (39:7141) */}
+          <div className="w-full sm:w-[190px]">
+            <Select
+              value={departmentFilter}
+              onValueChange={(value) =>
+                table
+                  .getColumn("department_filter")
+                  ?.setFilterValue(value === "all" ? undefined : value)
+              }
+            >
+              <SelectTrigger className="h-10 rounded-xl bg-card border-border text-xs font-bold shadow-none">
+                <div className="flex items-center gap-2 truncate">
+                  <Building2 className="size-3.5 text-muted-foreground shrink-0" />
+                  <SelectValue placeholder="كافة الأقسام" />
+                </div>
+              </SelectTrigger>
+              <SelectContent dir="rtl">
+                <SelectItem value="all">كافة الأقسام</SelectItem>
+                {departmentsList.map((dept) => (
+                  <SelectItem key={dept.id} value={String(dept.id)}>
+                    {dept.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="relative w-full sm:w-[240px]">
+            <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+            <Input
+              placeholder="ابحث عن مستخدم..."
+              value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+              onChange={(event) =>
+                table.getColumn("name")?.setFilterValue(event.target.value)
+              }
+              className="h-10 pr-10 pl-4 text-xs rounded-xl bg-card border-border shadow-none"
+            />
+          </div>
         </div>
       </div>
 

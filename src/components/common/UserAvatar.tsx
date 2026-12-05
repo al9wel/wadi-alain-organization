@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { useUserAvatar } from "@/features/users/hooks/attachment/useAttachments";
 import { cn } from "@/lib/utils";
 
 interface UserAvatarProps {
-  userId?: number | string | null;
+  src?: string | null;
   name?: string | null;
   fallbackText?: string;
   showStatusDot?: boolean;
@@ -12,8 +11,15 @@ interface UserAvatarProps {
   imgClassName?: string;
 }
 
+function getDefaultInitials(name?: string | null): string {
+  if (!name || !name.trim()) return "م";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].charAt(0);
+  return `${parts[0].charAt(0)}${parts[1].charAt(0)}`;
+}
+
 export function UserAvatar({
-  userId,
+  src,
   name,
   fallbackText,
   showStatusDot = false,
@@ -21,11 +27,11 @@ export function UserAvatar({
   fallbackClassName,
   imgClassName,
 }: UserAvatarProps) {
-  const { avatarUrl, avatarKey } = useUserAvatar(userId);
-  const [failedAvatarKey, setFailedAvatarKey] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  const showImage = Boolean(avatarUrl && avatarKey !== failedAvatarKey);
-  const initials = fallbackText || name?.trim()?.charAt(0) || "م";
+  const normalizedSrc = src && src.trim() !== "" ? src : null;
+  const showImage = Boolean(normalizedSrc && normalizedSrc !== failedSrc);
+  const initials = fallbackText || getDefaultInitials(name);
 
   return (
     <div className="relative inline-flex shrink-0 select-none">
@@ -36,15 +42,15 @@ export function UserAvatar({
           showImage && "bg-surface-alt"
         )}
       >
-        {showImage && avatarUrl ? (
+        {showImage && normalizedSrc ? (
           <img
-            key={avatarKey}
-            src={avatarUrl}
+            key={normalizedSrc}
+            src={normalizedSrc}
             alt={name || "الصورة الشخصية"}
             decoding="async"
             loading="eager"
             draggable={false}
-            onError={() => setFailedAvatarKey(avatarKey)}
+            onError={() => setFailedSrc(normalizedSrc)}
             className={cn(
               "w-full h-full object-cover object-top",
               imgClassName

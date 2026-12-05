@@ -33,6 +33,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { useActivateUser } from "../../hooks/users/useActivateUser";
 import { useDeactivateUser } from "../../hooks/users/useDeactivateUser";
 import { EditUserDialog } from "./EditUserDialog";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import type { BackendUser } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -185,9 +186,12 @@ export const Actions = ({ user }: { user: BackendUser }) => {
         <DialogContent className="max-w-[480px] p-6 rounded-3xl" dir="rtl">
           <DialogHeader className="text-right space-y-3">
             <div className="flex items-center gap-3.5">
-              <div className="size-14 rounded-2xl bg-secondary flex items-center justify-center text-primary font-black text-xl shrink-0">
-                {user.name.charAt(0)}
-              </div>
+              <UserAvatar
+                src={user.image}
+                name={user.name}
+                className="size-14"
+                fallbackClassName="text-lg font-black"
+              />
               <div>
                 <DialogTitle className="text-xl font-extrabold text-foreground">
                   {user.name}
@@ -235,14 +239,33 @@ export const Actions = ({ user }: { user: BackendUser }) => {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/60">
+              <div className="p-3 rounded-xl bg-muted/20 border border-border/60 space-y-2">
                 <span className="text-muted-foreground flex items-center gap-1.5">
                   <Building className="size-3.5" />
-                  القسم التابع له
+                  الأقسام المنتمي إليها
                 </span>
-                <span className="font-bold text-foreground">
-                  {user.department?.name || "بدون قسم"}
-                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {user.departments && user.departments.length > 0 ? (
+                    user.departments.map((dept) => {
+                      const isMembershipActive = dept.is_active && dept.user_is_active;
+                      return (
+                        <Badge
+                          key={dept.id}
+                          variant={isMembershipActive ? "secondary" : "outline"}
+                          className={cn(
+                            "text-[11px] font-bold rounded-full px-2.5 py-0.5",
+                            !isMembershipActive && "text-muted-foreground"
+                          )}
+                        >
+                          {dept.name}
+                          {!isMembershipActive ? " (موقوف)" : ""}
+                        </Badge>
+                      );
+                    })
+                  ) : (
+                    <span className="font-bold text-foreground">بدون قسم</span>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/60">

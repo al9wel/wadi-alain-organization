@@ -2,6 +2,26 @@ import type { Role } from "./role.types";
 import { ROLES } from "@/constants/roles";
 
 /**
+ * Department membership returned inside BackendUser.departments
+ * from Laravel UserResource (pivot: departments_users).
+ */
+export interface UserDepartment {
+  id: number;
+  name: string;
+  is_active: boolean;
+  user_is_active: boolean;
+}
+
+export interface BackendUserRole {
+  id: number;
+  name: string;
+  label: string;
+  is_system?: boolean;
+  is_template?: boolean;
+  permissions?: string[];
+}
+
+/**
  * Normalized user model consumed by frontend views, layouts, and hooks.
  */
 export interface User {
@@ -10,9 +30,11 @@ export interface User {
   phone?: string;
   user_name?: string;
   email?: string | null;
+  image?: string | null;
   role: Role;
+  departments: UserDepartment[];
+  /** Compact joined department names for navbar/sidebar subtitles */
   department?: string | null;
-  departmentId?: number | string | null;
   isActive?: boolean;
   createdAt?: string;
 }
@@ -26,9 +48,11 @@ export interface BackendUser {
   phone: string;
   user_name: string;
   email: string | null;
+  image?: string | null;
   is_active: boolean;
   must_change_password: boolean;
-  department?: { id: number | string; name: string } | null;
+  departments?: UserDepartment[];
+  roles?: BackendUserRole[];
   last_login_at?: string | null;
   created_at?: string;
   updated_at?: string;
@@ -38,7 +62,8 @@ export interface CreateUserRequest {
   name: string;
   phone: string;
   email?: string | null;
-  department_id?: number | string | null;
+  department_ids?: number[];
+  image?: File | null;
   is_active?: boolean;
 }
 
@@ -46,7 +71,9 @@ export interface UpdateUserRequest {
   name?: string;
   phone?: string;
   email?: string | null;
-  department_id?: number | string | null;
+  department_ids?: number[];
+  image?: File | null;
+  remove_image?: boolean;
 }
 
 export interface UserStats {
@@ -74,15 +101,23 @@ export interface CreateUserData {
  * Assigns temporary central ADMIN role until backend RBAC module is connected.
  */
 export function normalizeUser(backendUser: BackendUser): User {
+  const departments = Array.isArray(backendUser.departments)
+    ? backendUser.departments
+    : [];
+
   return {
     id: backendUser.id,
     name: backendUser.name,
     phone: backendUser.phone,
     user_name: backendUser.user_name,
     email: backendUser.email,
+    image: backendUser.image ?? null,
     role: ROLES.ADMIN,
-    department: backendUser.department?.name ?? null,
-    departmentId: backendUser.department?.id ?? null,
+    departments,
+    department:
+      departments.length > 0
+        ? departments.map((dept) => dept.name).join("، ")
+        : null,
     isActive: backendUser.is_active,
     createdAt: backendUser.created_at,
   };

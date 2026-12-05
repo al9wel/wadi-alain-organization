@@ -1,10 +1,18 @@
 import { useState } from "react";
-import { Building2, Calendar, CheckCircle2, FolderSearch, Hash, PauseCircle } from "lucide-react";
+import { Building2, Calendar, CheckCircle2, FolderSearch, PauseCircle, Users } from "lucide-react";
 import type { Department, DepartmentStats } from "@/types";
 import { DepartmentActions } from "./DepartmentActions";
 import { cn } from "@/lib/utils";
 
 type StatusTab = "all" | "active" | "inactive";
+
+function formatUsersCount(count: number): string {
+  if (count === 0) return "0 مستخدم";
+  if (count === 1) return "مستخدم واحد";
+  if (count === 2) return "مستخدمان";
+  if (count <= 10) return `${count} مستخدمين`;
+  return `${count} مستخدماً`;
+}
 
 interface DepartmentsTableProps {
   departments: Department[];
@@ -172,13 +180,15 @@ export const DepartmentsTable = ({ departments, stats }: DepartmentsTableProps) 
                             : "bg-transparent text-muted-foreground px-1.5"
                         )}
                       >
-                        <Hash
+                        <Users
                           className={cn(
                             "size-3.5 shrink-0",
                             isActive ? "text-[#cd9933]" : "text-muted-foreground/70"
                           )}
                         />
-                        <span>قسم #{dept.id}</span>
+                        <span>
+                          {formatUsersCount(dept.users_count ?? dept.users?.length ?? 0)}
+                        </span>
                       </span>
 
                       <span

@@ -1,8 +1,16 @@
+import type { BackendUser } from "./user.types";
+
+export interface DepartmentUserItem extends BackendUser {
+  is_active_in_department?: boolean;
+}
+
 export interface Department {
   id: number | string;
   name: string;
   description?: string | null;
   is_active: boolean;
+  users_count?: number;
+  users?: DepartmentUserItem[];
   created_at?: string;
   updated_at?: string;
 }

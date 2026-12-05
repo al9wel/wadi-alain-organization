@@ -26,6 +26,8 @@ const FIELD_LABELS: Record<string, string> = {
   description: "الوصف",
   manager_id: "معرف المدير",
   department_id: "معرف القسم",
+  department_ids: "الأقسام",
+  image: "الصورة الشخصية",
   role: "الدور",
 };
 

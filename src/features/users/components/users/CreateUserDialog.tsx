@@ -14,7 +14,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { ACTIONS } from "@/constants/permissions";
 import { useCreateUser } from "../../hooks/users/useCreateUser";
 import { UserForm } from "./UserForm";
-import type { CreateUserData, CreateUserRequest } from "@/types";
+import type { CreateUserData } from "@/types";
 
 export const CreateUserDialog = () => {
   const [open, setOpen] = useState(false);
@@ -26,8 +26,8 @@ export const CreateUserDialog = () => {
 
   if (!canCreate) return null;
 
-  const handleSubmit = (data: CreateUserRequest) => {
-    createUser(data, {
+  const handleSubmit = (formData: FormData) => {
+    createUser(formData, {
       onSuccess: (response) => {
         toast.success(response.message || "تم إنشاء المستخدم بنجاح");
         setOpen(false);
@@ -60,7 +60,10 @@ export const CreateUserDialog = () => {
           </Button>
         </DialogTrigger>
 
-        <DialogContent className="max-w-[640px] p-6 sm:p-8 rounded-3xl" dir="rtl">
+        <DialogContent
+          className="sm:max-w-[660px] p-6 sm:p-7 rounded-3xl overflow-x-hidden max-h-[92vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          dir="rtl"
+        >
           <DialogHeader className="space-y-3 text-right">
             <div className="flex items-center gap-3.5">
               <div className="size-12 rounded-2xl bg-secondary flex items-center justify-center text-primary shrink-0">
@@ -78,6 +81,7 @@ export const CreateUserDialog = () => {
           </DialogHeader>
 
           <UserForm
+            key={open ? "create-open" : "create-closed"}
             onSubmit={handleSubmit}
             onCancel={() => setOpen(false)}
             isLoading={isPending}
@@ -118,12 +122,19 @@ export const CreateUserDialog = () => {
                   {createdResult?.user.phone || createdResult?.user.user_name}
                 </span>
               </div>
-              {createdResult?.user.department && (
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">القسم:</span>
-                  <span className="font-bold text-foreground">
-                    {createdResult.user.department.name}
-                  </span>
+              {createdResult?.user.departments && createdResult.user.departments.length > 0 && (
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-muted-foreground shrink-0">الأقسام:</span>
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    {createdResult.user.departments.map((dept) => (
+                      <span
+                        key={dept.id}
+                        className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-bold text-primary"
+                      >
+                        {dept.name}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

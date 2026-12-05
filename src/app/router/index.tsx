@@ -17,7 +17,7 @@ import { SettingsPage } from "@/features/settings/pages/SettingsPage";
 import { Unauthorized } from "@/app/pages/Unauthorized";
 import { ErrorState } from "@/app/pages/ErrorState";
 import { NotFound } from "@/app/pages/NotFound";
-import { ProtectedRoute, PublicRoute } from "./guards";
+import { ProtectedRoute, PublicRoute, UserAttachmentsRoute } from "./guards";
 
 export const router = createBrowserRouter([
   // Landing Page (/)
@@ -82,7 +82,11 @@ export const router = createBrowserRouter([
               { index: true, element: <UsersPage /> },
               {
                 path: ROUTES.DASHBOARD.USER_ATTACHMENTS.split("/").pop(),
-                element: <AttachmentsPage />,
+                element: (
+                  <UserAttachmentsRoute>
+                    <AttachmentsPage />
+                  </UserAttachmentsRoute>
+                ),
               },
             ],
           },

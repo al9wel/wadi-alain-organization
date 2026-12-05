@@ -19,7 +19,7 @@ This document defines the permanent architectural rules, coding standards, folde
 
 2. **Clean Code & Separation of Concerns:**
    * **Presentation Layer:** Views and components focus solely on UI and user events.
-   * **Hook Layer:** TanStack Query hooks mediate all data retrieval and mutations. `useAuth` and `usePermission` provide authentication and authorization.
+   * **Hook Layer:** TanStack Query hooks mediate all data retrieval and mutations. Every global store in `src/app/store/` MUST have a dedicated wrapper hook in `src/hooks/`—views, layouts, and guards never import store instances directly.
    * **Client Layer:** Centralized Axios client lives in `src/lib/api-client.ts`.
    * **Store Layer:** All global stores live in `src/app/store/` (e.g. `src/app/store/auth.store.ts`).
 
@@ -38,14 +38,19 @@ src/
 │   ├── router/           # React Router v7 configuration (index.tsx, guards.tsx)
 │   └── store/            # Global Zustand stores (auth.store.ts with persist)
 ├── components/
+│   ├── common/           # Cross-feature domain components (UserAvatar.tsx)
 │   ├── layout/           # Global layouts (PublicLayout, PublicHeader, PublicFooter, DashboardLayout, DashboardNavbar, DashboardSideBar)
 │   └── ui/               # Reusable Shadcn UI primitives (button.tsx, card.tsx)
 ├── constants/            # Immutable declarations (roles.ts, permissions.ts, routes.ts)
 ├── features/
-│   ├── auth/             # AuthPage.tsx (minimal mock authentication)
+│   ├── activity-logs/    # Audit logs, stats charts, and record diff history
+│   ├── auth/             # Login & mandatory first-login password/email activation
+│   ├── departments/      # Departments CRUD, activation/deactivation & department users
 │   ├── landing/          # LandingPage.tsx
 │   ├── main/             # MainPage.tsx
-│   └── settings/         # SettingsPage.tsx
+│   ├── profile/          # Authenticated user profile & avatar management
+│   ├── settings/         # SettingsPage.tsx
+│   └── users/            # Users CRUD (multi-department, avatar) & user-attachments subfeature
 ├── hooks/                # Global custom React hooks (useAuth.ts, usePermission.ts)
 ├── lib/                  # Utilities (utils.ts), Axios client (api-client.ts)
 ├── styles/               # Global CSS, Tailwind v4 theme, font imports (globals.css)
@@ -121,3 +126,37 @@ src/
 * Use `as const` objects instead of TypeScript `enum`.
 * Use named exports for components and hooks.
 * ESLint rules must not be disabled to hide design flaws.
+
+---
+
+## 7. Backend Contract, Figma Sync & Deployment Guardrails
+
+1. **Never Guess Backend Schemas:**
+   * Before building or modifying API integrations, always inspect the actual Laravel backend (`FormRequest`, `Resource`, `DTO`, and migrations) or OpenAPI spec. Never invent request fields, database columns, or response shapes.
+   * For Laravel `PUT`/`PATCH` endpoints that accept `multipart/form-data` file uploads (e.g., `POST /users/{id}` with `image` or `POST /users/{id}/attachments/{attachmentId}`), always send a `POST` request with `_method: "PUT"` in `FormData` so PHP parses uploaded files properly.
+
+2. **Figma Design Alignment:**
+   * Inspect the project Figma design (`fileKey: h81RraFGUbzdrQWDtiFynz`) via Figma MCP before implementing UI changes, adapting visual layouts to existing Shadcn UI primitives and actual backend capabilities.
+
+3. **Deployment & Repository Hygiene:**
+   * Do **not** create `Dockerfile`, `nginx.conf`, `.dockerignore`, or cloud infrastructure configs in this frontend repository (DevOps manages containerization separately). Keep SPA routing configs limited to `vercel.json` and `public/_redirects`.
+   * Keep local workspace/agent files (`.agents/`, `*.code-workspace`, `skills-lock.json`) in `.gitignore`. When untracking previously committed local files, always use `git rm --cached` and explicitly confirm to the user that their local files on disk remain untouched.
+
+---
+
+## 8. Reference Codebase Style, Anti-Clutter & UI Ergonomics
+
+1. **Reference Project Alignment:**
+   * Use the **File Archiving and Taxpayer Service** codebase (`d:\Full Projects\WEP\File Archiving and Taxpayer Service\file_archiving_and_taxpayer_services_system\src\features`) as the primary reference for coding style, file organization, and component patterns across the entire system—adapting only the visual design and domain-specific requirements of this project.
+
+2. **Consistent Feature Anatomy (No Scattered Files or Mixed Responsibilities):**
+   * Every feature must follow the same predictable structure (`pages/`, optional `layouts/`, `components/`, `hooks/`, `api/`).
+   * Always keep each UI responsibility in its own focused file: separate pages, tables (`data-table` + `columns` or `*Table`), row actions (`*Actions`), modal wrappers (`*Dialog`), and forms (`*Form`). Never inline full forms inside dialog wrappers or mix unrelated logic in a single file.
+
+3. **Simple, Direct, Human-Readable Code (Zero Over-Engineering):**
+   * Write flat, linear, self-explanatory code that any developer can read at a glance. Avoid convoluted state indirections, nested `useMemo`/`Map` chains, hybrid controlled/uncontrolled component boilerplate, or unnecessary `useEffect` state syncing.
+   * Keep API modules (`api/*.ts`) thin and declarative (5–10 lines per method). Build request payloads and `FormData` directly in the form submission handler and pass them straight through mutation hooks without bloated mapper functions inside API files. Use `FileReader` for simple local file previews.
+
+4. **Clean Modal Sizing & Zero-Scrollbar UI:**
+   * When customizing `DialogContent` width, always include the responsive `sm:` prefix (e.g. `sm:max-w-[660px]`) so it properly overrides the default `sm:max-w-lg`.
+   * Design modals with balanced spacing, `min-w-0` on flex/grid children, `overflow-x-hidden`, and hidden scrollbar utilities so neither horizontal nor vertical scrollbars ever deform the UI.

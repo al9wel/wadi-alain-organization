@@ -57,7 +57,7 @@ export function DashboardNavbar() {
           className="flex items-center gap-2.5 rounded-full py-1 pr-1.5 pl-1.5 sm:pl-3.5 bg-surface-alt/70 hover:bg-secondary/80 border border-border/80 hover:border-[#020066]/40 dark:hover:border-blue-400/50 transition-all"
         >
           <UserAvatar
-            userId={user?.id}
+            src={user?.image}
             name={user?.name}
             showStatusDot
             className="size-9"

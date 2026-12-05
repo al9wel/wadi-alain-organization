@@ -19,6 +19,11 @@ export const departmentApi = {
     return response.data;
   },
 
+  getDepartmentsWithUsers: async (): Promise<ApiResponse<Department[]>> => {
+    const response = await apiClient.get<ApiResponse<Department[]>>("/departments/with-users");
+    return response.data;
+  },
+
   getDepartmentStats: async (): Promise<ApiResponse<DepartmentStats>> => {
     const response = await apiClient.get<ApiResponse<DepartmentStats>>("/departments/stats");
     return response.data;

@@ -50,7 +50,7 @@ export function SettingsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-secondary/40 rounded-xl border border-border">
             <div className="flex items-center gap-3.5">
               <UserAvatar
-                userId={user?.id}
+                src={user?.image}
                 name={user?.name}
                 showStatusDot
                 className="size-13"
@@ -62,7 +62,7 @@ export function SettingsPage() {
                   {user?.phone ? `الهاتف: ${user.phone}` : ""} {user?.email ? `• البريد: ${user.email}` : ""}
                 </p>
                 <p className="text-xs text-[#8f6b24] dark:text-[#e6cc99] font-bold mt-0.5">
-                  الدور: {user?.role ? ROLE_LABELS[user.role] : "ADMIN"} • القسم: {user?.department || "الإدارة العامة"}
+                  الدور: {user?.role ? ROLE_LABELS[user.role] : "ADMIN"} • الأقسام: {user?.department || "بدون قسم"}
                 </p>
               </div>
             </div>
