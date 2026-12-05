@@ -28,6 +28,9 @@ export function DashboardNavbar() {
     if (location.pathname === ROUTES.DASHBOARD.DEPARTMENTS) {
       return "الأقسام";
     }
+    if (location.pathname === ROUTES.DASHBOARD.ROLES) {
+      return "الأدوار والصلاحيات";
+    }
     return "لوحة التحكم الرئيسية";
   };
 
@@ -65,10 +68,10 @@ export function DashboardNavbar() {
           />
           <div className="hidden sm:flex flex-col text-right">
             <span className="text-xs font-extrabold text-foreground truncate max-w-[120px] leading-tight">
-              {user?.name || "مدير النظام"}
+              {user?.name || "موظف النظام"}
             </span>
             <span className="text-[10px] font-bold text-muted-foreground truncate max-w-[120px] leading-tight mt-0.5">
-              {user?.department || user?.role || "ADMIN"}
+              {user?.department || user?.roleLabel || "بدون دور وظيفي"}
             </span>
           </div>
         </Link>

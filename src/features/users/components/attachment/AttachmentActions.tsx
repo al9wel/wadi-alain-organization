@@ -36,9 +36,9 @@ export const AttachmentActions = ({ attachment }: AttachmentActionsProps) => {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const canView = usePermission(ACTIONS.VIEW_USERS);
-  const canUpdate = usePermission(ACTIONS.UPDATE_USER);
-  const canDelete = usePermission(ACTIONS.DELETE_USER);
+  const canView = usePermission(ACTIONS.USER_ATTACHMENTS_VIEW);
+  const canUpdate = usePermission(ACTIONS.USER_ATTACHMENTS_UPDATE);
+  const canDelete = usePermission(ACTIONS.USER_ATTACHMENTS_DELETE);
 
   const { data: detailData, isPending: isLoadingDetail } = useAttachment(
     attachment.user_id,

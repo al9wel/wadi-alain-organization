@@ -1,4 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
 import { departmentApi } from "../api/departmentApi";
 import type { ApiResponse, Department, DepartmentStats, PaginatedResponse } from "@/types";
 
@@ -9,10 +11,15 @@ interface ActivateDepartmentVariables {
 
 export const useActivateDepartment = () => {
   const queryClient = useQueryClient();
+  const canActivate = usePermission(ACTIONS.DEPARTMENTS_ACTIVATE);
 
   return useMutation({
-    mutationFn: ({ id, activateUsers = false }: ActivateDepartmentVariables) =>
-      departmentApi.activateDepartment(id, activateUsers),
+    mutationFn: ({ id, activateUsers = false }: ActivateDepartmentVariables) => {
+      if (!canActivate) {
+        return Promise.reject(new Error("ليس لديك صلاحية تفعيل الأقسام."));
+      }
+      return departmentApi.activateDepartment(id, activateUsers);
+    },
     onMutate: async ({ id }: ActivateDepartmentVariables) => {
       await queryClient.cancelQueries({ queryKey: ["departments"] });
 

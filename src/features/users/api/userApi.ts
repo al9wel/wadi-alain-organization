@@ -16,6 +16,11 @@ export const userApi = {
     return response.data;
   },
 
+  getUserById: async (id: number | string): Promise<ApiResponse<BackendUser>> => {
+    const response = await apiClient.get<ApiResponse<BackendUser>>(`/users/${id}`);
+    return response.data;
+  },
+
   getUserStats: async (): Promise<ApiResponse<UserStats>> => {
     const response = await apiClient.get<ApiResponse<UserStats>>("/users/stats");
     return response.data;

@@ -65,6 +65,7 @@ type UserFormValues = z.infer<typeof userSchema>;
 interface UserFormProps {
   initialData?: BackendUser | null;
   onSubmit: (data: FormData) => void;
+  onNextStep?: (data: FormData, userName: string) => void;
   onCancel: () => void;
   isLoading?: boolean;
 }
@@ -72,6 +73,7 @@ interface UserFormProps {
 export const UserForm = ({
   initialData,
   onSubmit,
+  onNextStep,
   onCancel,
   isLoading = false,
 }: UserFormProps) => {
@@ -152,7 +154,7 @@ export const UserForm = ({
     };
   };
 
-  const handleFormSubmit = (values: UserFormValues) => {
+  const buildFormData = (values: UserFormValues): FormData | null => {
     const formData = new FormData();
     formData.append("name", values.name.trim());
     formData.append("phone", values.phone.trim());
@@ -168,7 +170,7 @@ export const UserForm = ({
         const hasInactive = selectedDeptIds.some((id) => !getDepartmentInfo(id).isActive);
         if (hasInactive) {
           toast.error("يرجى إزالة الأقسام الموقوفة قبل حفظ تعديل الأقسام");
-          return;
+          return null;
         }
         formData.append("department_ids", JSON.stringify(selectedDeptIds));
       }
@@ -184,7 +186,19 @@ export const UserForm = ({
       formData.append("remove_image", "1");
     }
 
+    return formData;
+  };
+
+  const handleFormSubmit = (values: UserFormValues) => {
+    const formData = buildFormData(values);
+    if (!formData) return;
     onSubmit(formData);
+  };
+
+  const handleNextStepSubmit = (values: UserFormValues) => {
+    const formData = buildFormData(values);
+    if (!formData) return;
+    onNextStep?.(formData, values.name.trim());
   };
 
   return (
@@ -470,31 +484,59 @@ export const UserForm = ({
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onCancel}
-            disabled={isLoading}
-            className="h-10 px-5 rounded-xl border-border font-bold text-sm cursor-pointer"
-          >
-            إلغاء
-          </Button>
-          <Button
-            type="submit"
-            disabled={isLoading}
-            className="h-10 px-6 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm shadow-sm cursor-pointer"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="size-4 animate-spin ml-2" />
-                <span>{initialData ? "جاري الحفظ..." : "جاري الإنشاء..."}</span>
-              </>
-            ) : (
-              <span>{initialData ? "حفظ التغييرات" : "إضافة المستخدم"}</span>
-            )}
-          </Button>
-        </div>
+        {!initialData && onNextStep ? (
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <Button
+              type="button"
+              disabled={isLoading}
+              onClick={form.handleSubmit(handleNextStepSubmit)}
+              className="flex-1 h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm shadow-sm cursor-pointer"
+            >
+              التالي: تعيين الصلاحيات
+            </Button>
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={isLoading}
+              className="flex-1 h-11 px-5 rounded-xl border-border font-bold text-sm cursor-pointer"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin ml-2" />
+                  <span>جاري الإنشاء...</span>
+                </>
+              ) : (
+                <span>تعيين الصلاحيات لاحقاً</span>
+              )}
+            </Button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
+              disabled={isLoading}
+              className="h-10 px-5 rounded-xl border-border font-bold text-sm cursor-pointer"
+            >
+              إلغاء
+            </Button>
+            <Button
+              type="submit"
+              disabled={isLoading}
+              className="h-10 px-6 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm shadow-sm cursor-pointer"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin ml-2" />
+                  <span>{initialData ? "جاري الحفظ..." : "جاري الإنشاء..."}</span>
+                </>
+              ) : (
+                <span>{initialData ? "حفظ التغييرات" : "إضافة المستخدم"}</span>
+              )}
+            </Button>
+          </div>
+        )}
       </form>
     </Form>
   );

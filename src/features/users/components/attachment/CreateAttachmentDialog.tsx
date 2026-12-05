@@ -18,7 +18,7 @@ import { AttachmentForm } from "./AttachmentForm";
 export const CreateAttachmentDialog = () => {
   const [open, setOpen] = useState(false);
   const { mutate: createAttachment, isPending } = useCreateAttachment();
-  const canCreate = usePermission(ACTIONS.CREATE_USER);
+  const canCreate = usePermission(ACTIONS.USER_ATTACHMENTS_CREATE);
 
   if (!canCreate) return null;
 

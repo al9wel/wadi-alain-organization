@@ -14,7 +14,8 @@ import ErrorState from "@/app/pages/ErrorState";
 export const DepartmentsPage = () => {
   const { data: departments, isPending, isError, refetch } = useDepartments();
   const { data: statsData, isPending: isStatsPending } = useDepartmentStats();
-  const canView = usePermission(ACTIONS.VIEW_DEPARTMENTS);
+  const canView = usePermission(ACTIONS.DEPARTMENTS_VIEW);
+  const canViewStats = usePermission(ACTIONS.DEPARTMENTS_VIEW_STATS);
 
   if (!canView) return <Unauthorized />;
 
@@ -58,11 +59,13 @@ export const DepartmentsPage = () => {
         </div>
       ) : (
         <>
-          <DepartmentStatisticsCards
-            stats={stats}
-            fallbackTotal={departments?.data?.length ?? 0}
-            isPending={isStatsPending}
-          />
+          {canViewStats && (
+            <DepartmentStatisticsCards
+              stats={stats}
+              fallbackTotal={departments?.data?.length ?? 0}
+              isPending={isStatsPending}
+            />
+          )}
 
           <div className="bg-[var(--feedback-warning-bg)] border border-[var(--feedback-warning-border)]/70 rounded-2xl p-4 flex items-start gap-3 text-[var(--feedback-warning-fg)]">
             <AlertCircle className="size-5 shrink-0 text-[#cd9933] mt-0.5" />

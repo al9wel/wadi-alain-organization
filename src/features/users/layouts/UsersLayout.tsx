@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Users, Paperclip, ChevronLeft } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { ACTIONS } from "@/constants/permissions";
-import { usePermission } from "@/hooks/usePermission";
+import { useHasAnyPermission, usePermission } from "@/hooks/usePermission";
 import { useUiSettings } from "@/hooks/useUiSettings";
 import Unauthorized from "@/app/pages/Unauthorized";
 import { UserStatisticsCards } from "../components/UserStatisticsCards";
@@ -13,25 +13,36 @@ import { cn } from "@/lib/utils";
 
 export const UsersLayout = () => {
   const { pathname } = useLocation();
-  const canView = usePermission(ACTIONS.VIEW_USERS);
+  const canViewUsersSection = useHasAnyPermission([
+    ACTIONS.USERS_VIEW,
+    ACTIONS.USER_ATTACHMENTS_VIEW,
+  ]);
+  const canViewUsers = usePermission(ACTIONS.USERS_VIEW);
+  const canViewAttachments = usePermission(ACTIONS.USER_ATTACHMENTS_VIEW);
+  const canViewUserStats = usePermission(ACTIONS.USERS_VIEW_STATS);
   const { showUserAttachments } = useUiSettings();
   const { data: statsData, isPending: isStatsPending } = useUserStats();
 
-  if (!canView) return <Unauthorized />;
+  if (!canViewUsersSection) return <Unauthorized />;
 
+  const isAttachmentsTabEnabled = showUserAttachments && canViewAttachments;
   const isAttachmentsActive =
-    showUserAttachments && pathname.startsWith(ROUTES.DASHBOARD.USER_ATTACHMENTS);
+    isAttachmentsTabEnabled && pathname.startsWith(ROUTES.DASHBOARD.USER_ATTACHMENTS);
   const isUsersActive =
     pathname.startsWith(ROUTES.DASHBOARD.USERS) && !isAttachmentsActive;
 
   const mainLinks = [
-    {
-      title: "المستخدمين",
-      path: ROUTES.DASHBOARD.USERS,
-      icon: Users,
-      isActive: isUsersActive,
-    },
-    ...(showUserAttachments
+    ...(canViewUsers
+      ? [
+          {
+            title: "المستخدمين",
+            path: ROUTES.DASHBOARD.USERS,
+            icon: Users,
+            isActive: isUsersActive,
+          },
+        ]
+      : []),
+    ...(isAttachmentsTabEnabled
       ? [
           {
             title: "ملحقات المستخدمين",
@@ -71,11 +82,13 @@ export const UsersLayout = () => {
       </div>
 
       {/* Statistics Cards */}
-      <UserStatisticsCards stats={statsData?.data} isPending={isStatsPending} />
+      {canViewUsers && canViewUserStats && (
+        <UserStatisticsCards stats={statsData?.data} isPending={isStatsPending} />
+      )}
 
       {/* Top Sub-Navigation Bar (Right) + Add Action Button (Left) */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        {showUserAttachments ? (
+        {mainLinks.length > 1 ? (
           <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 bg-card border border-border shadow-xs rounded-2xl self-start sm:self-auto">
             {mainLinks.map((link) => {
               const Icon = link.icon;

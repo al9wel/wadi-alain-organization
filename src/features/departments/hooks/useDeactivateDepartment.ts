@@ -1,4 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
 import { departmentApi } from "../api/departmentApi";
 import type { ApiResponse, Department, DepartmentStats, PaginatedResponse } from "@/types";
 
@@ -9,10 +11,15 @@ export interface DeactivateDepartmentVariables {
 
 export const useDeactivateDepartment = () => {
   const queryClient = useQueryClient();
+  const canDeactivate = usePermission(ACTIONS.DEPARTMENTS_DEACTIVATE);
 
   return useMutation({
-    mutationFn: ({ id, confirm = false }: DeactivateDepartmentVariables) =>
-      departmentApi.deactivateDepartment(id, confirm),
+    mutationFn: ({ id, confirm = false }: DeactivateDepartmentVariables) => {
+      if (!canDeactivate) {
+        return Promise.reject(new Error("ليس لديك صلاحية إيقاف الأقسام."));
+      }
+      return departmentApi.deactivateDepartment(id, confirm);
+    },
     onMutate: async ({ id }: DeactivateDepartmentVariables) => {
       await queryClient.cancelQueries({ queryKey: ["departments"] });
 

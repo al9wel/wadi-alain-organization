@@ -31,7 +31,8 @@ export const ActivityLogsPage = () => {
   const { data: statsData, isPending: isStatsPending } = useActivityLogStats();
   const { data: weeklyData, isPending: isWeeklyPending } = useWeeklyActivityLogStats();
   const { data: userStatsData } = useUserStats();
-  const canView = usePermission(ACTIONS.VIEW_ACTIVITY_LOGS);
+  const canView = usePermission(ACTIONS.ACTIVITY_LOGS_VIEW);
+  const canViewStats = usePermission(ACTIONS.ACTIVITY_LOGS_VIEW_STATS);
 
   if (!canView) return <Unauthorized />;
 
@@ -96,13 +97,15 @@ export const ActivityLogsPage = () => {
         </div>
       ) : (
         <>
-          <ActivityLogStatisticsCards
-            stats={stats}
-            weeklyStats={weeklyStats}
-            activeUsersCount={activeUsersCount}
-            fallbackTotal={data?.data?.length ?? 0}
-            isPending={isStatsPending || isWeeklyPending}
-          />
+          {canViewStats && (
+            <ActivityLogStatisticsCards
+              stats={stats}
+              weeklyStats={weeklyStats}
+              activeUsersCount={activeUsersCount}
+              fallbackTotal={data?.data?.length ?? 0}
+              isPending={isStatsPending || isWeeklyPending}
+            />
+          )}
 
           <DataTable
             columns={columns}

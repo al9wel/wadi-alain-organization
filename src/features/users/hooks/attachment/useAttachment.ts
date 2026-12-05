@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
 import { attachmentApi } from "../../api/attachmentApi";
 
 export const useAttachment = (
@@ -6,6 +8,8 @@ export const useAttachment = (
   attachmentId: number | string | null,
   enabled = false
 ) => {
+  const canViewAttachments = usePermission(ACTIONS.USER_ATTACHMENTS_VIEW);
+
   return useQuery({
     queryKey: ["user-attachments", "detail", userId, attachmentId],
     queryFn: () =>
@@ -13,6 +17,6 @@ export const useAttachment = (
         userId as number | string,
         attachmentId as number | string
       ),
-    enabled: enabled && userId !== null && attachmentId !== null,
+    enabled: enabled && canViewAttachments && userId !== null && attachmentId !== null,
   });
 };

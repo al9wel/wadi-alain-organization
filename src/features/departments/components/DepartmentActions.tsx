@@ -58,12 +58,15 @@ export const DepartmentActions = ({ department }: DepartmentActionsProps) => {
   );
   const [confirmDeactivate, setConfirmDeactivate] = useState<ConfirmDeactivateState | null>(null);
 
-  const canUpdate = usePermission(ACTIONS.UPDATE_DEPARTMENT);
+  const isActive = department.is_active;
+  const canUpdate = usePermission(ACTIONS.DEPARTMENTS_UPDATE);
+  const canActivate = usePermission(ACTIONS.DEPARTMENTS_ACTIVATE);
+  const canDeactivate = usePermission(ACTIONS.DEPARTMENTS_DEACTIVATE);
+  const canToggleStatus = isActive ? canDeactivate : canActivate;
   const { mutate: updateDept, isPending: isUpdating } = useUpdateDepartment();
   const { mutate: activateDept, isPending: isActivating } = useActivateDepartment();
   const { mutate: deactivateDept, isPending: isDeactivating } = useDeactivateDepartment();
 
-  const isActive = department.is_active;
   const isToggling = isActivating || isDeactivating;
 
   const handleToggleStatus = () => {
@@ -156,7 +159,7 @@ export const DepartmentActions = ({ department }: DepartmentActionsProps) => {
   return (
     <>
       <div className="flex items-center flex-wrap sm:flex-nowrap gap-2.5 shrink-0 justify-end">
-        {canUpdate && (
+        {canToggleStatus && (
           <div
             className={cn(
               "h-11 px-3.5 rounded-xl flex items-center gap-3 select-none transition-colors",
@@ -233,23 +236,23 @@ export const DepartmentActions = ({ department }: DepartmentActionsProps) => {
               عرض التفاصيل
             </DropdownMenuItem>
             {canUpdate && (
-              <>
-                <DropdownMenuItem
-                  onClick={() => setIsEditOpen(true)}
-                  className="gap-2 text-xs font-bold"
-                >
-                  <SquarePen className="size-3.5 text-muted-foreground" />
-                  تعديل القسم
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={handleToggleStatus}
-                  disabled={isToggling}
-                  className="gap-2 text-xs font-bold"
-                >
-                  <Power className="size-3.5 text-muted-foreground" />
-                  {isActive ? "إيقاف القسم" : "تفعيل القسم"}
-                </DropdownMenuItem>
-              </>
+              <DropdownMenuItem
+                onClick={() => setIsEditOpen(true)}
+                className="gap-2 text-xs font-bold"
+              >
+                <SquarePen className="size-3.5 text-muted-foreground" />
+                تعديل القسم
+              </DropdownMenuItem>
+            )}
+            {canToggleStatus && (
+              <DropdownMenuItem
+                onClick={handleToggleStatus}
+                disabled={isToggling}
+                className="gap-2 text-xs font-bold"
+              >
+                <Power className="size-3.5 text-muted-foreground" />
+                {isActive ? "إيقاف القسم" : "تفعيل القسم"}
+              </DropdownMenuItem>
             )}
           </DropdownMenuContent>
         </DropdownMenu>

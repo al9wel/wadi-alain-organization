@@ -9,7 +9,7 @@ import { columns } from "../../components/attachment/columns";
 
 export const AttachmentsPage = () => {
   const { data: attachments, isPending, isError, refetch } = useAttachments();
-  const canView = usePermission(ACTIONS.VIEW_USERS);
+  const canView = usePermission(ACTIONS.USER_ATTACHMENTS_VIEW);
 
   if (!canView) return <Unauthorized />;
 

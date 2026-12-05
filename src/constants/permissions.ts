@@ -1,62 +1,65 @@
-import { ROLES, type Role } from "./roles";
-
 /**
- * Granular business actions.
+ * Real granular system permissions aligned 1:1 with backend SystemPermission enum.
  */
 export const ACTIONS = {
-  // Main Page Permissions
-  VIEW_MAIN: "VIEW_MAIN",
-  CREATE_MAIN: "CREATE_MAIN",
-  UPDATE_MAIN: "UPDATE_MAIN",
-  DELETE_MAIN: "DELETE_MAIN",
+  // Users
+  USERS_VIEW: "users.view",
+  USERS_CREATE: "users.create",
+  USERS_UPDATE: "users.update",
+  USERS_ACTIVATE: "users.activate",
+  USERS_DEACTIVATE: "users.deactivate",
+  USERS_VIEW_STATS: "users.view-stats",
 
-  // Users Permissions
-  VIEW_USERS: "VIEW_USERS",
-  CREATE_USER: "CREATE_USER",
-  UPDATE_USER: "UPDATE_USER",
-  DELETE_USER: "DELETE_USER",
+  // User Attachments
+  USER_ATTACHMENTS_VIEW: "user-attachments.view",
+  USER_ATTACHMENTS_CREATE: "user-attachments.create",
+  USER_ATTACHMENTS_UPDATE: "user-attachments.update",
+  USER_ATTACHMENTS_DELETE: "user-attachments.delete",
 
-  // Departments Permissions
-  VIEW_DEPARTMENTS: "VIEW_DEPARTMENTS",
-  CREATE_DEPARTMENT: "CREATE_DEPARTMENT",
-  UPDATE_DEPARTMENT: "UPDATE_DEPARTMENT",
-  DELETE_DEPARTMENT: "DELETE_DEPARTMENT",
+  // Departments
+  DEPARTMENTS_VIEW: "departments.view",
+  DEPARTMENTS_CREATE: "departments.create",
+  DEPARTMENTS_UPDATE: "departments.update",
+  DEPARTMENTS_ACTIVATE: "departments.activate",
+  DEPARTMENTS_DEACTIVATE: "departments.deactivate",
+  DEPARTMENTS_VIEW_STATS: "departments.view-stats",
 
-  // Activity Logs Permissions
-  VIEW_ACTIVITY_LOGS: "VIEW_ACTIVITY_LOGS",
+  // Activity Logs
+  ACTIVITY_LOGS_VIEW: "activity-logs.view",
+  ACTIVITY_LOGS_VIEW_STATS: "activity-logs.view-stats",
 
-  // Settings Permissions
-  VIEW_SETTINGS: "VIEW_SETTINGS",
+  // Roles & Permissions
+  ROLES_VIEW: "roles.view",
+  ROLES_CREATE: "roles.create",
+  ROLES_UPDATE: "roles.update",
+  ROLES_DELETE: "roles.delete",
+  USERS_ASSIGN_ROLES: "users.assign-roles",
 } as const;
 
 export type Action = (typeof ACTIONS)[keyof typeof ACTIONS];
 
-/**
- * Centralized Action-to-Roles Permissions Matrix.
- * Maps each business action to the roles authorized to execute it.
- */
-export const PERMISSIONS: Record<Action, readonly Role[]> = {
-  // Main Page Permissions
-  [ACTIONS.VIEW_MAIN]: [ROLES.ADMIN, ROLES.MANAGER, ROLES.DATA_ENTRY],
-  [ACTIONS.CREATE_MAIN]: [ROLES.ADMIN, ROLES.MANAGER, ROLES.DATA_ENTRY],
-  [ACTIONS.UPDATE_MAIN]: [ROLES.ADMIN, ROLES.MANAGER],
-  [ACTIONS.DELETE_MAIN]: [ROLES.ADMIN],
-
-  // Users Permissions
-  [ACTIONS.VIEW_USERS]: [ROLES.ADMIN, ROLES.MANAGER],
-  [ACTIONS.CREATE_USER]: [ROLES.ADMIN, ROLES.MANAGER],
-  [ACTIONS.UPDATE_USER]: [ROLES.ADMIN, ROLES.MANAGER],
-  [ACTIONS.DELETE_USER]: [ROLES.ADMIN],
-
-  // Departments Permissions
-  [ACTIONS.VIEW_DEPARTMENTS]: [ROLES.ADMIN, ROLES.MANAGER, ROLES.DATA_ENTRY],
-  [ACTIONS.CREATE_DEPARTMENT]: [ROLES.ADMIN, ROLES.MANAGER],
-  [ACTIONS.UPDATE_DEPARTMENT]: [ROLES.ADMIN, ROLES.MANAGER],
-  [ACTIONS.DELETE_DEPARTMENT]: [ROLES.ADMIN],
-
-  // Activity Logs Permissions
-  [ACTIONS.VIEW_ACTIVITY_LOGS]: [ROLES.ADMIN, ROLES.MANAGER],
-
-  // Settings Permissions
-  [ACTIONS.VIEW_SETTINGS]: [ROLES.ADMIN, ROLES.MANAGER, ROLES.DATA_ENTRY, ROLES.USER],
+export const PERMISSION_LABELS: Record<Action, string> = {
+  [ACTIONS.USERS_VIEW]: "عرض المستخدمين",
+  [ACTIONS.USERS_CREATE]: "إضافة مستخدم",
+  [ACTIONS.USERS_UPDATE]: "تعديل مستخدم",
+  [ACTIONS.USERS_ACTIVATE]: "تفعيل مستخدم",
+  [ACTIONS.USERS_DEACTIVATE]: "إيقاف مستخدم",
+  [ACTIONS.USERS_VIEW_STATS]: "عرض إحصائيات المستخدمين",
+  [ACTIONS.USER_ATTACHMENTS_VIEW]: "عرض مرفقات المستخدمين",
+  [ACTIONS.USER_ATTACHMENTS_CREATE]: "إضافة مرفق مستخدم",
+  [ACTIONS.USER_ATTACHMENTS_UPDATE]: "تعديل مرفق مستخدم",
+  [ACTIONS.USER_ATTACHMENTS_DELETE]: "حذف مرفق مستخدم",
+  [ACTIONS.DEPARTMENTS_VIEW]: "عرض الأقسام",
+  [ACTIONS.DEPARTMENTS_CREATE]: "إضافة قسم",
+  [ACTIONS.DEPARTMENTS_UPDATE]: "تعديل قسم",
+  [ACTIONS.DEPARTMENTS_ACTIVATE]: "تفعيل قسم",
+  [ACTIONS.DEPARTMENTS_DEACTIVATE]: "إيقاف قسم",
+  [ACTIONS.DEPARTMENTS_VIEW_STATS]: "عرض إحصائيات الأقسام",
+  [ACTIONS.ACTIVITY_LOGS_VIEW]: "عرض سجل النشاطات",
+  [ACTIONS.ACTIVITY_LOGS_VIEW_STATS]: "عرض إحصائيات سجل النشاطات",
+  [ACTIONS.ROLES_VIEW]: "عرض الأدوار والصلاحيات",
+  [ACTIONS.ROLES_CREATE]: "إضافة قالب صلاحيات",
+  [ACTIONS.ROLES_UPDATE]: "تعديل دور أو قالب صلاحيات",
+  [ACTIONS.ROLES_DELETE]: "حذف دور أو قالب صلاحيات",
+  [ACTIONS.USERS_ASSIGN_ROLES]: "إسناد وتعديل صلاحيات المستخدمين",
 } as const;

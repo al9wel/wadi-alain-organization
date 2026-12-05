@@ -1,24 +1,15 @@
-import { usePermission } from "@/hooks/usePermission";
 import { useAuth } from "@/hooks/useAuth";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { useTheme } from "@/components/theme/theme-context";
-import { ACTIONS } from "@/constants/permissions";
-import { ROLE_LABELS } from "@/constants/roles";
-import { Unauthorized } from "@/app/pages/Unauthorized";
+import { PERMISSION_LABELS, type Action } from "@/constants/permissions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, User, Sun, Moon, Laptop, Shield } from "lucide-react";
+import { CheckCircle2, User, Sun, Moon, Laptop, Shield, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function SettingsPage() {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
-  const canViewSettings = usePermission(ACTIONS.VIEW_SETTINGS);
-
-  if (!canViewSettings) {
-    return (
-      <Unauthorized message="عذراً، ليس لديك صلاحية الوصول إلى صفحة الإعدادات." />
-    );
-  }
+  const userPermissions = Array.isArray(user?.permissions) ? user.permissions : [];
 
   return (
     <div className="space-y-6 sm:space-y-8" dir="rtl">
@@ -57,19 +48,22 @@ export function SettingsPage() {
                 fallbackClassName="font-black text-base"
               />
               <div>
-                <p className="text-sm font-extrabold text-foreground">{user?.name || "مدير النظام"}</p>
+                <p className="text-sm font-extrabold text-foreground">
+                  {user?.name || "موظف النظام"}
+                </p>
                 <p className="text-xs text-muted-foreground font-medium">
                   {user?.phone ? `الهاتف: ${user.phone}` : ""} {user?.email ? `• البريد: ${user.email}` : ""}
                 </p>
                 <p className="text-xs text-[#8f6b24] dark:text-[#e6cc99] font-bold mt-0.5">
-                  الدور: {user?.role ? ROLE_LABELS[user.role] : "ADMIN"} • الأقسام: {user?.department || "بدون قسم"}
+                  الدور: {user?.roleLabel || "بدون دور وظيفي"} • الأقسام:{" "}
+                  {user?.department || "بدون قسم"}
                 </p>
               </div>
             </div>
 
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 self-start sm:self-auto">
               <CheckCircle2 className="size-4" />
-              <span>حساب نشط ومصرح</span>
+              <span>حساب نشط ومفعل</span>
             </div>
           </div>
         </CardContent>
@@ -137,7 +131,7 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* 3. Permissions Matrix Overview */}
+      {/* 3. Granted Permissions Overview */}
       <Card className="border-border rounded-2xl shadow-xs">
         <CardHeader className="p-6 pb-4 border-b border-border">
           <div className="flex items-center gap-3">
@@ -147,26 +141,33 @@ export function SettingsPage() {
             <div>
               <CardTitle className="text-base font-bold">صلاحيات الوصول الممنوحة</CardTitle>
               <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                ملخص الصلاحيات المفعلة لحسابك في هذه الجلسة
+                الصلاحيات الحقيقية المفعلة لحسابك في المنظومة
               </CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent className="p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-            <div className="p-3.5 rounded-xl bg-secondary/40 border border-border flex items-center justify-between">
-              <span className="font-bold text-foreground">عرض لوحة التحكم:</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">مصرح (VIEW_MAIN)</span>
+          {user?.isSuperAdmin ? (
+            <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/20 text-xs font-bold text-primary">
+              حساب مدير النظام الأعلى (Super Admin) — جميع صلاحيات النظام ممنوحة.
             </div>
-            <div className="p-3.5 rounded-xl bg-secondary/40 border border-border flex items-center justify-between">
-              <span className="font-bold text-foreground">عرض الإعدادات:</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">مصرح (VIEW_SETTINGS)</span>
+          ) : userPermissions.length > 0 ? (
+            <div className="flex flex-wrap gap-2.5">
+              {userPermissions.map((perm) => (
+                <div
+                  key={perm}
+                  className="px-3.5 py-2 rounded-xl bg-secondary/40 border border-border flex items-center gap-2 text-xs font-bold text-foreground"
+                >
+                  <ShieldCheck className="size-4 text-primary shrink-0" />
+                  <span>{PERMISSION_LABELS[perm as Action] ?? perm}</span>
+                </div>
+              ))}
             </div>
-            <div className="p-3.5 rounded-xl bg-secondary/40 border border-border flex items-center justify-between">
-              <span className="font-bold text-foreground">حالة تشفير البيانات:</span>
-              <span className="text-primary font-bold">مفعل ومحمي</span>
-            </div>
-          </div>
+          ) : (
+            <p className="text-xs text-muted-foreground font-medium">
+              لا توجد صلاحيات مفعلة لحسابك حالياً.
+            </p>
+          )}
         </CardContent>
       </Card>
     </div>

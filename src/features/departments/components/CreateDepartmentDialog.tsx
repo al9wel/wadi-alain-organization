@@ -18,7 +18,7 @@ import type { CreateDepartmentRequest } from "@/types";
 
 export const CreateDepartmentDialog = () => {
   const [open, setOpen] = useState(false);
-  const canCreate = usePermission(ACTIONS.CREATE_DEPARTMENT);
+  const canCreate = usePermission(ACTIONS.DEPARTMENTS_CREATE);
   const { mutate: createDept, isPending } = useCreateDepartment();
 
   const handleSubmit = (data: CreateDepartmentRequest) => {

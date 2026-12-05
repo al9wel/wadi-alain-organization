@@ -12,6 +12,7 @@ export const ROUTES = {
   DASHBOARD: {
     ROOT: "/dashboard",
     DEPARTMENTS: "/dashboard/departments",
+    ROLES: "/dashboard/roles",
     USERS: "/dashboard/users",
     USER_ATTACHMENTS: "/dashboard/users/attachments",
     ACTIVITY_LOGS: "/dashboard/activity-logs",
