@@ -1,8 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
 import { attachmentApi } from "../../api/attachmentApi";
 
 export const useDeleteAttachment = () => {
   const queryClient = useQueryClient();
+  const canDelete = usePermission(ACTIONS.USER_ATTACHMENTS_DELETE);
 
   return useMutation({
     mutationFn: ({
@@ -11,7 +14,12 @@ export const useDeleteAttachment = () => {
     }: {
       userId: number | string;
       attachmentId: number | string;
-    }) => attachmentApi.deleteAttachment(userId, attachmentId),
+    }) => {
+      if (!canDelete) {
+        return Promise.reject(new Error("ليس لديك صلاحية حذف مرفقات المستخدمين."));
+      }
+      return attachmentApi.deleteAttachment(userId, attachmentId);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-attachments"] });
       queryClient.invalidateQueries({ queryKey: ["activity-logs"] });

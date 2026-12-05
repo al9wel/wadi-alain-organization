@@ -10,6 +10,7 @@ import {
   MoreHorizontal,
   Phone,
   Power,
+  ShieldCheck,
   SquarePen,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,9 +30,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ACTIONS } from "@/constants/permissions";
+import { SYSTEM_ROLES } from "@/constants/roles";
+import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
 import { useActivateUser } from "../../hooks/users/useActivateUser";
 import { useDeactivateUser } from "../../hooks/users/useDeactivateUser";
+import { AssignUserRolesDialog } from "./AssignUserRolesDialog";
 import { EditUserDialog } from "./EditUserDialog";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import type { BackendUser } from "@/types";
@@ -40,12 +44,30 @@ import { cn } from "@/lib/utils";
 export const Actions = ({ user }: { user: BackendUser }) => {
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isRolesOpen, setIsRolesOpen] = useState(false);
 
-  const canUpdate = usePermission(ACTIONS.UPDATE_USER);
+  const { user: currentUser } = useAuth();
+  const canUpdatePermission = usePermission(ACTIONS.USERS_UPDATE);
+  const canActivate = usePermission(ACTIONS.USERS_ACTIVATE);
+  const canDeactivate = usePermission(ACTIONS.USERS_DEACTIVATE);
+  const canAssignRolesPermission = usePermission(ACTIONS.USERS_ASSIGN_ROLES);
+
+  const targetIsSuperAdmin = Boolean(
+    user.roles?.some((role) => role.name === SYSTEM_ROLES.SUPER_ADMIN)
+  );
+  const isProtectedTarget = targetIsSuperAdmin && !currentUser?.isSuperAdmin;
+  const isSelf = String(user.id) === String(currentUser?.id);
+
+  const isActive = user.is_active;
+  const canUpdate = canUpdatePermission && !isProtectedTarget;
+  const canToggleStatus =
+    (isActive ? canDeactivate : canActivate) && !isProtectedTarget && !isSelf;
+  const canManageRoles =
+    canAssignRolesPermission && !isProtectedTarget && !isSelf;
+
   const { mutate: activateUser, isPending: isActivating } = useActivateUser();
   const { mutate: deactivateUser, isPending: isDeactivating } = useDeactivateUser();
 
-  const isActive = user.is_active;
   const isToggling = isActivating || isDeactivating;
   const phoneDisplay = user.phone || user.user_name;
 
@@ -72,7 +94,7 @@ export const Actions = ({ user }: { user: BackendUser }) => {
     <>
       <div className="flex items-center flex-wrap sm:flex-nowrap gap-2.5 shrink-0 justify-end">
         {/* Status Toggle Pill */}
-        {canUpdate && (
+        {canToggleStatus && (
           <div
             className={cn(
               "h-11 px-3.5 rounded-xl flex items-center gap-3 select-none transition-colors",
@@ -130,6 +152,20 @@ export const Actions = ({ user }: { user: BackendUser }) => {
           </Button>
         )}
 
+        {/* Assign Roles Button */}
+        {canManageRoles && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => setIsRolesOpen(true)}
+            title="الأدوار والصلاحيات"
+            className="size-11 rounded-xl border-border bg-card hover:bg-muted/50 text-muted-foreground hover:text-primary cursor-pointer shrink-0"
+          >
+            <ShieldCheck className="size-4" />
+          </Button>
+        )}
+
         {/* More Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -152,23 +188,32 @@ export const Actions = ({ user }: { user: BackendUser }) => {
               عرض التفاصيل
             </DropdownMenuItem>
             {canUpdate && (
-              <>
-                <DropdownMenuItem
-                  onClick={() => setIsEditOpen(true)}
-                  className="gap-2 text-xs font-bold"
-                >
-                  <SquarePen className="size-3.5 text-muted-foreground" />
-                  تعديل المستخدم
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={handleToggleStatus}
-                  disabled={isToggling}
-                  className="gap-2 text-xs font-bold"
-                >
-                  <Power className="size-3.5 text-muted-foreground" />
-                  {isActive ? "إيقاف المستخدم" : "تفعيل المستخدم"}
-                </DropdownMenuItem>
-              </>
+              <DropdownMenuItem
+                onClick={() => setIsEditOpen(true)}
+                className="gap-2 text-xs font-bold"
+              >
+                <SquarePen className="size-3.5 text-muted-foreground" />
+                تعديل المستخدم
+              </DropdownMenuItem>
+            )}
+            {canManageRoles && (
+              <DropdownMenuItem
+                onClick={() => setIsRolesOpen(true)}
+                className="gap-2 text-xs font-bold"
+              >
+                <ShieldCheck className="size-3.5 text-muted-foreground" />
+                تعيين الصلاحيات
+              </DropdownMenuItem>
+            )}
+            {canToggleStatus && (
+              <DropdownMenuItem
+                onClick={handleToggleStatus}
+                disabled={isToggling}
+                className="gap-2 text-xs font-bold"
+              >
+                <Power className="size-3.5 text-muted-foreground" />
+                {isActive ? "إيقاف المستخدم" : "تفعيل المستخدم"}
+              </DropdownMenuItem>
             )}
             <DropdownMenuItem
               onClick={handleCopyPhone}
@@ -311,6 +356,15 @@ export const Actions = ({ user }: { user: BackendUser }) => {
           user={user}
           open={isEditOpen}
           onOpenChange={setIsEditOpen}
+        />
+      )}
+
+      {/* Assign Roles Dialog */}
+      {canManageRoles && (
+        <AssignUserRolesDialog
+          user={user}
+          open={isRolesOpen}
+          onOpenChange={setIsRolesOpen}
         />
       )}
     </>

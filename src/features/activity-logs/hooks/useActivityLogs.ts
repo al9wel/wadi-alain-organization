@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
 import { activityLogApi } from "../api/activityLogApi";
 import type { ActivityLogFilterParams, ActivityLogUiPeriod } from "@/types";
 
@@ -11,8 +13,11 @@ function getTodayDateString(): string {
 }
 
 export const useActivityLogs = (period: ActivityLogUiPeriod = "all") => {
+  const canViewLogs = usePermission(ACTIONS.ACTIVITY_LOGS_VIEW);
+
   return useQuery({
     queryKey: ["activity-logs", period],
+    enabled: canViewLogs,
     queryFn: () => {
       const params: ActivityLogFilterParams = { per_page: 100 };
 
@@ -31,10 +36,12 @@ export const useActivityLogs = (period: ActivityLogUiPeriod = "all") => {
 };
 
 export const useActivityLogDetails = (id: number | null, enabled = false) => {
+  const canViewLogs = usePermission(ACTIONS.ACTIVITY_LOGS_VIEW);
+
   return useQuery({
     queryKey: ["activity-logs", "detail", id],
     queryFn: () => activityLogApi.getActivityLogById(id as number),
-    enabled: enabled && id !== null,
+    enabled: enabled && canViewLogs && id !== null,
   });
 };
 
@@ -43,10 +50,12 @@ export const useSubjectActivityLogs = (
   subjectId: number | null,
   enabled = false
 ) => {
+  const canViewLogs = usePermission(ACTIONS.ACTIVITY_LOGS_VIEW);
+
   return useQuery({
     queryKey: ["activity-logs", "subject", module, subjectId],
     queryFn: () =>
       activityLogApi.getSubjectActivityLogs(module as string, subjectId as number),
-    enabled: enabled && Boolean(module) && subjectId !== null,
+    enabled: enabled && canViewLogs && Boolean(module) && subjectId !== null,
   });
 };

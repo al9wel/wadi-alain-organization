@@ -1,9 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
 import { userApi } from "../../api/userApi";
 
-export const useUsers = () => {
+export const useUsers = (enabled = true) => {
+  const canViewUsers = usePermission(ACTIONS.USERS_VIEW);
+
   return useQuery({
     queryKey: ["users"],
     queryFn: () => userApi.getUsers({ per_page: 100 }),
+    enabled: enabled && canViewUsers,
   });
 };

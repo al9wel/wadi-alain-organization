@@ -1,20 +1,9 @@
-import type { Role } from "@/types/role.types";
-
-export type { Role };
-
 /**
- * System roles definition.
+ * Built-in system role identifiers from backend SystemRole enum.
+ * Custom roles and templates are fetched dynamically from the API.
  */
-export const ROLES = {
-  ADMIN: "ADMIN",
-  MANAGER: "MANAGER",
-  DATA_ENTRY: "DATA_ENTRY",
-  USER: "USER",
-} as const satisfies Record<Role, Role>;
-
-export const ROLE_LABELS: Record<Role, string> = {
-  [ROLES.ADMIN]: "مدير النظام",
-  [ROLES.MANAGER]: "مدير",
-  [ROLES.DATA_ENTRY]: "مدخل بيانات",
-  [ROLES.USER]: "مستخدم",
+export const SYSTEM_ROLES = {
+  SUPER_ADMIN: "super_admin",
 } as const;
+
+export type SystemRole = (typeof SYSTEM_ROLES)[keyof typeof SYSTEM_ROLES];

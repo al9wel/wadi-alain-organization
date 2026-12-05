@@ -1,5 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { Building2, Calendar, Phone } from "lucide-react";
+import { Building2, Calendar, Phone, ShieldCheck } from "lucide-react";
 import type { BackendUser } from "@/types";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { Actions } from "./Actions";
@@ -20,6 +20,10 @@ export const columns: ColumnDef<BackendUser>[] = [
       const user = row.original;
       const isActive = user.is_active;
       const departments = user.departments ?? [];
+      const primaryRole = user.roles?.[0];
+      const roleDisplay = primaryRole
+        ? primaryRole.label?.trim() || primaryRole.name
+        : null;
       const phoneDisplay = user.phone || user.user_name;
       const formattedDate = user.created_at
         ? new Date(user.created_at).toLocaleDateString("ar-YE", {
@@ -87,6 +91,13 @@ export const columns: ColumnDef<BackendUser>[] = [
               {user.must_change_password && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fbf1e6] dark:bg-amber-950/40 text-[#8a4a12] dark:text-amber-300">
                   بانتظار تغيير كلمة المرور
+                </span>
+              )}
+
+              {roleDisplay && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-secondary text-primary">
+                  <ShieldCheck className="size-3 shrink-0" />
+                  <span>{roleDisplay}</span>
                 </span>
               )}
             </div>

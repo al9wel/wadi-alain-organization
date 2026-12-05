@@ -13,7 +13,8 @@ import {
   SquarePen,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { ROLE_LABELS } from "@/constants/roles";
+import { usePermission } from "@/hooks/usePermission";
+import { ACTIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { Button } from "@/components/ui/button";
 import ErrorState from "@/app/pages/ErrorState";
@@ -32,6 +33,7 @@ function getDottedInitials(name?: string): string {
 export const ProfilePage = () => {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const { user: sessionUser } = useAuth();
+  const canEditProfile = usePermission(ACTIONS.USERS_UPDATE);
   const { data, isPending, isError, refetch } = useProfile();
 
   if (isError) {
@@ -51,7 +53,12 @@ export const ProfilePage = () => {
 
   const profile = data.data;
   const departments = profile.departments ?? [];
-  const roleLabel = sessionUser?.role ? ROLE_LABELS[sessionUser.role] : "مستخدم النظام";
+  const primaryRole = profile.roles?.[0];
+  const roleLabel =
+    primaryRole?.label?.trim() ||
+    primaryRole?.name?.trim() ||
+    sessionUser?.roleLabel ||
+    "بدون دور وظيفي";
   const phoneDisplay = profile.phone || profile.user_name;
 
   return (
@@ -80,14 +87,16 @@ export const ProfilePage = () => {
           </p>
         </div>
 
-        <Button
-          type="button"
-          onClick={() => setIsEditOpen(true)}
-          className="h-11 px-5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-auto"
-        >
-          <SquarePen className="size-4" />
-          <span>تعديل الملف الشخصي</span>
-        </Button>
+        {canEditProfile && (
+          <Button
+            type="button"
+            onClick={() => setIsEditOpen(true)}
+            className="h-11 px-5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-auto"
+          >
+            <SquarePen className="size-4" />
+            <span>تعديل الملف الشخصي</span>
+          </Button>
+        )}
       </div>
 
       {/* Figma Identity Card */}
@@ -111,15 +120,17 @@ export const ProfilePage = () => {
               className="size-24 sm:size-28 rounded-full border-4 border-card ring-2 ring-[#020066]/85 dark:ring-blue-400/80 shadow-md bg-[#020066]"
               fallbackClassName="text-2xl sm:text-3xl font-extrabold text-[#cd9933]"
             />
-            <button
-              type="button"
-              onClick={() => setIsEditOpen(true)}
-              title="تغيير الصورة الشخصية"
-              aria-label="تغيير الصورة الشخصية"
-              className="absolute bottom-1 left-0 size-8 rounded-full bg-[#cd9933] hover:bg-[#b88628] border-2 border-card flex items-center justify-center text-white shadow-xs transition-colors cursor-pointer"
-            >
-              <Camera className="size-4" />
-            </button>
+            {canEditProfile && (
+              <button
+                type="button"
+                onClick={() => setIsEditOpen(true)}
+                title="تغيير الصورة الشخصية"
+                aria-label="تغيير الصورة الشخصية"
+                className="absolute bottom-1 left-0 size-8 rounded-full bg-[#cd9933] hover:bg-[#b88628] border-2 border-card flex items-center justify-center text-white shadow-xs transition-colors cursor-pointer"
+              >
+                <Camera className="size-4" />
+              </button>
+            )}
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
@@ -295,11 +306,13 @@ export const ProfilePage = () => {
       </div>
 
       {/* Edit Profile Dialog */}
-      <EditProfileDialog
-        profile={profile}
-        open={isEditOpen}
-        onOpenChange={setIsEditOpen}
-      />
+      {canEditProfile && (
+        <EditProfileDialog
+          profile={profile}
+          open={isEditOpen}
+          onOpenChange={setIsEditOpen}
+        />
+      )}
     </div>
   );
 };

@@ -23,8 +23,12 @@ export function DashboardLayout() {
       user.email !== nextUser.email ||
       user.image !== nextUser.image ||
       user.department !== nextUser.department ||
+      user.roleLabel !== nextUser.roleLabel ||
+      user.isSuperAdmin !== nextUser.isSuperAdmin ||
       user.isActive !== nextUser.isActive ||
-      JSON.stringify(user.departments ?? []) !== JSON.stringify(nextUser.departments);
+      JSON.stringify(user.departments ?? []) !== JSON.stringify(nextUser.departments) ||
+      JSON.stringify(user.roles ?? []) !== JSON.stringify(nextUser.roles) ||
+      JSON.stringify(user.permissions ?? []) !== JSON.stringify(nextUser.permissions);
 
     if (hasChanged) {
       setUser(nextUser, token);

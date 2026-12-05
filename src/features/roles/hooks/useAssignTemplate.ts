@@ -1,0 +1,23 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
+import { roleApi } from "../api/roleApi";
+import type { AssignRoleTemplateRequest } from "@/types";
+
+export const useAssignTemplate = () => {
+  const queryClient = useQueryClient();
+  const canAssignRoles = usePermission(ACTIONS.USERS_ASSIGN_ROLES);
+
+  return useMutation({
+    mutationFn: (payload: AssignRoleTemplateRequest) => {
+      if (!canAssignRoles) {
+        return Promise.reject(new Error("ليس لديك صلاحية إسناد الأدوار للمستخدمين."));
+      }
+      return roleApi.assignTemplate(payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["roles"] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+  });
+};

@@ -1,12 +1,20 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
 import { userApi } from "../../api/userApi";
 import type { ApiResponse, BackendUser, PaginatedResponse, UserStats } from "@/types";
 
 export const useActivateUser = () => {
   const queryClient = useQueryClient();
+  const canActivate = usePermission(ACTIONS.USERS_ACTIVATE);
 
   return useMutation({
-    mutationFn: (id: number | string) => userApi.activateUser(id),
+    mutationFn: (id: number | string) => {
+      if (!canActivate) {
+        return Promise.reject(new Error("ليس لديك صلاحية تفعيل المستخدمين."));
+      }
+      return userApi.activateUser(id);
+    },
     onMutate: async (id: number | string) => {
       await queryClient.cancelQueries({ queryKey: ["users"] });
 

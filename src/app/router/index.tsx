@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import { ROUTES } from "@/constants/routes";
+import { ACTIONS } from "@/constants/permissions";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
@@ -8,6 +9,7 @@ import { ChangePasswordPage } from "@/features/auth/pages/ChangePasswordPage";
 import { PasswordChangedPage } from "@/features/auth/pages/PasswordChangedPage";
 import { MainPage } from "@/features/main/pages/MainPage";
 import { DepartmentsPage } from "@/features/departments/pages/DepartmentsPage";
+import { RolesPage } from "@/features/roles/pages/RolesPage";
 import { UsersLayout } from "@/features/users/layouts/UsersLayout";
 import { UsersPage } from "@/features/users/pages/users/UsersPage";
 import { AttachmentsPage } from "@/features/users/pages/attachment/AttachmentsPage";
@@ -72,27 +74,55 @@ export const router = createBrowserRouter([
             element: <MainPage />,
           },
           {
-            path: ROUTES.DASHBOARD.DEPARTMENTS.split("/").pop(),
-            element: <DepartmentsPage />,
-          },
-          {
-            path: ROUTES.DASHBOARD.USERS.split("/").pop(),
-            element: <UsersLayout />,
+            element: <ProtectedRoute requiredPermissions={[ACTIONS.DEPARTMENTS_VIEW]} />,
             children: [
-              { index: true, element: <UsersPage /> },
               {
-                path: ROUTES.DASHBOARD.USER_ATTACHMENTS.split("/").pop(),
-                element: (
-                  <UserAttachmentsRoute>
-                    <AttachmentsPage />
-                  </UserAttachmentsRoute>
-                ),
+                path: ROUTES.DASHBOARD.DEPARTMENTS.split("/").pop(),
+                element: <DepartmentsPage />,
               },
             ],
           },
           {
-            path: ROUTES.DASHBOARD.ACTIVITY_LOGS.split("/").pop(),
-            element: <ActivityLogsPage />,
+            element: <ProtectedRoute requiredPermissions={[ACTIONS.ROLES_VIEW]} />,
+            children: [
+              {
+                path: ROUTES.DASHBOARD.ROLES.split("/").pop(),
+                element: <RolesPage />,
+              },
+            ],
+          },
+          {
+            element: (
+              <ProtectedRoute
+                requiredPermissions={[ACTIONS.USERS_VIEW, ACTIONS.USER_ATTACHMENTS_VIEW]}
+              />
+            ),
+            children: [
+              {
+                path: ROUTES.DASHBOARD.USERS.split("/").pop(),
+                element: <UsersLayout />,
+                children: [
+                  { index: true, element: <UsersPage /> },
+                  {
+                    path: ROUTES.DASHBOARD.USER_ATTACHMENTS.split("/").pop(),
+                    element: (
+                      <UserAttachmentsRoute>
+                        <AttachmentsPage />
+                      </UserAttachmentsRoute>
+                    ),
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            element: <ProtectedRoute requiredPermissions={[ACTIONS.ACTIVITY_LOGS_VIEW]} />,
+            children: [
+              {
+                path: ROUTES.DASHBOARD.ACTIVITY_LOGS.split("/").pop(),
+                element: <ActivityLogsPage />,
+              },
+            ],
           },
           {
             path: ROUTES.DASHBOARD.PROFILE.split("/").pop(),

@@ -1,5 +1,4 @@
-import type { Role } from "./role.types";
-import { ROLES } from "@/constants/roles";
+import { SYSTEM_ROLES } from "@/constants/roles";
 
 /**
  * Department membership returned inside BackendUser.departments
@@ -15,10 +14,10 @@ export interface UserDepartment {
 export interface BackendUserRole {
   id: number;
   name: string;
-  label: string;
+  label: string | null;
   is_system?: boolean;
   is_template?: boolean;
-  permissions?: string[];
+  permissions?: string[] | null;
 }
 
 /**
@@ -31,7 +30,10 @@ export interface User {
   user_name?: string;
   email?: string | null;
   image?: string | null;
-  role: Role;
+  roles: BackendUserRole[];
+  permissions: string[];
+  isSuperAdmin: boolean;
+  roleLabel: string;
   departments: UserDepartment[];
   /** Compact joined department names for navbar/sidebar subtitles */
   department?: string | null;
@@ -51,8 +53,8 @@ export interface BackendUser {
   image?: string | null;
   is_active: boolean;
   must_change_password: boolean;
-  departments?: UserDepartment[];
-  roles?: BackendUserRole[];
+  departments?: UserDepartment[] | null;
+  roles?: BackendUserRole[] | null;
   last_login_at?: string | null;
   created_at?: string;
   updated_at?: string;
@@ -63,6 +65,7 @@ export interface CreateUserRequest {
   phone: string;
   email?: string | null;
   department_ids?: number[];
+  role_ids?: number[];
   image?: File | null;
   is_active?: boolean;
 }
@@ -72,6 +75,7 @@ export interface UpdateUserRequest {
   phone?: string;
   email?: string | null;
   department_ids?: number[];
+  role_ids?: number[];
   image?: File | null;
   remove_image?: boolean;
 }
@@ -97,13 +101,32 @@ export interface CreateUserData {
 
 /**
  * Central user normalization helper:
- * Converts raw BackendUser into the frontend User domain model.
- * Assigns temporary central ADMIN role until backend RBAC module is connected.
+ * Converts raw BackendUser into the frontend User domain model using real roles & permissions.
  */
 export function normalizeUser(backendUser: BackendUser): User {
   const departments = Array.isArray(backendUser.departments)
     ? backendUser.departments
     : [];
+
+  const roles = Array.isArray(backendUser.roles) ? backendUser.roles : [];
+
+  const permissions = Array.from(
+    new Set(
+      roles.flatMap((role) =>
+        Array.isArray(role.permissions) ? role.permissions : []
+      )
+    )
+  );
+
+  const isSuperAdmin = roles.some(
+    (role) => role.name === SYSTEM_ROLES.SUPER_ADMIN
+  );
+
+  const primaryRole = roles[0];
+  const roleLabel =
+    primaryRole?.label?.trim() ||
+    primaryRole?.name?.trim() ||
+    "بدون دور وظيفي";
 
   return {
     id: backendUser.id,
@@ -112,7 +135,10 @@ export function normalizeUser(backendUser: BackendUser): User {
     user_name: backendUser.user_name,
     email: backendUser.email,
     image: backendUser.image ?? null,
-    role: ROLES.ADMIN,
+    roles,
+    permissions,
+    isSuperAdmin,
+    roleLabel,
     departments,
     department:
       departments.length > 0

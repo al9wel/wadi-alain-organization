@@ -1,12 +1,25 @@
 import { useAuth } from "./useAuth";
-import { PERMISSIONS, type Action } from "@/constants/permissions";
+import type { Action } from "@/constants/permissions";
 
+/**
+ * Checks whether the current authenticated user holds the specified backend permission.
+ */
 export function usePermission(action: Action): boolean {
-  const { user } = useAuth();
-  if (!user) return false;
+  const { user, isAuthenticated } = useAuth();
+  if (!isAuthenticated || !user) return false;
+  if (user.isSuperAdmin) return true;
 
-  const allowedRoles = PERMISSIONS[action];
-  if (!allowedRoles) return false;
+  return Array.isArray(user.permissions) && user.permissions.includes(action);
+}
 
-  return allowedRoles.includes(user.role);
+/**
+ * Checks whether the current authenticated user holds at least one of the listed permissions.
+ */
+export function useHasAnyPermission(actions: readonly Action[]): boolean {
+  const { user, isAuthenticated } = useAuth();
+  if (!isAuthenticated || !user) return false;
+  if (user.isSuperAdmin) return true;
+  if (!Array.isArray(user.permissions)) return false;
+
+  return actions.some((action) => user.permissions.includes(action));
 }

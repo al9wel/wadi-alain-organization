@@ -1,12 +1,10 @@
 import { Link, NavLink } from "react-router-dom";
 import {
   Home,
-  FolderLock,
   Building,
-  Shield,
+  ShieldCheck,
   Users,
   History,
-  Trash2,
   Settings,
   User as UserIcon,
   LogOut,
@@ -27,18 +25,14 @@ import {
   SidebarGroupContent,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarMenuBadge,
 } from "@/components/ui/sidebar";
 import { useSidebar } from "@/components/ui/sidebar-context";
 import logoImg from "@/assets/logo.png";
 
 interface NavItemConfig {
   title: string;
-  path?: string;
+  path: string;
   icon: React.ComponentType<{ className?: string }>;
-  badge?: string;
-  isAvailable?: boolean;
   end?: boolean;
 }
 
@@ -70,26 +64,17 @@ export function DashboardSideBar() {
           title: "الرئيسية",
           path: ROUTES.DASHBOARD.ROOT,
           icon: Home,
-          isAvailable: true,
           end: true,
-        },
-        {
-          title: "الأرشيف",
-          icon: FolderLock,
-          badge: "1,284",
-          isAvailable: false,
         },
         {
           title: "الأقسام",
           path: ROUTES.DASHBOARD.DEPARTMENTS,
           icon: Building,
-          badge: "8",
-          isAvailable: true,
         },
         {
           title: "الصلاحيات والأدوار",
-          icon: Shield,
-          isAvailable: false,
+          path: ROUTES.DASHBOARD.ROLES,
+          icon: ShieldCheck,
         },
       ],
     },
@@ -100,25 +85,16 @@ export function DashboardSideBar() {
           title: "المستخدمون",
           path: ROUTES.DASHBOARD.USERS,
           icon: Users,
-          isAvailable: true,
         },
         {
           title: "سجل النشاط",
           path: ROUTES.DASHBOARD.ACTIVITY_LOGS,
           icon: History,
-          isAvailable: true,
-        },
-        {
-          title: "سلة المحذوفات",
-          icon: Trash2,
-          badge: "3",
-          isAvailable: false,
         },
         {
           title: "الإعدادات",
           path: ROUTES.DASHBOARD.SETTINGS,
           icon: Settings,
-          isAvailable: true,
           end: false,
         },
       ],
@@ -130,7 +106,6 @@ export function DashboardSideBar() {
           title: "الملف الشخصي",
           path: ROUTES.DASHBOARD.PROFILE,
           icon: UserIcon,
-          isAvailable: true,
         },
       ],
     },
@@ -168,47 +143,25 @@ export function DashboardSideBar() {
               <SidebarMenu>
                 {group.items.map((item) => {
                   const Icon = item.icon;
-
-                  if (item.isAvailable && item.path) {
-                    return (
-                      <SidebarMenuItem key={item.title}>
-                        <NavLink
-                          to={item.path}
-                          end={item.end}
-                          onClick={handleNavClick}
-                          className={({ isActive }) =>
-                            `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[15px] font-bold transition-colors w-full ${
-                              isActive
-                                ? "bg-primary text-primary-foreground shadow-xs"
-                                : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                            }`
-                          }
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <Icon className="size-[18px] shrink-0" />
-                            <span>{item.title}</span>
-                          </div>
-                          {item.badge && (
-                            <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-                          )}
-                        </NavLink>
-                      </SidebarMenuItem>
-                    );
-                  }
-
                   return (
                     <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        disabled
-                        className="text-muted-foreground/60 cursor-not-allowed hover:bg-transparent"
-                        title="قريباً في التحديثات القادمة"
+                      <NavLink
+                        to={item.path}
+                        end={item.end}
+                        onClick={handleNavClick}
+                        className={({ isActive }) =>
+                          `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[15px] font-bold transition-colors w-full ${
+                            isActive
+                              ? "bg-primary text-primary-foreground shadow-xs"
+                              : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                          }`
+                        }
                       >
-                        <Icon className="size-[18px] shrink-0 text-muted-foreground/50" />
-                        <span>{item.title}</span>
-                        {item.badge && (
-                          <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-                        )}
-                      </SidebarMenuButton>
+                        <div className="flex items-center gap-2.5">
+                          <Icon className="size-[18px] shrink-0" />
+                          <span>{item.title}</span>
+                        </div>
+                      </NavLink>
                     </SidebarMenuItem>
                   );
                 })}
@@ -234,10 +187,10 @@ export function DashboardSideBar() {
           />
           <div className="truncate flex-1 text-right">
             <p className="text-sm font-extrabold text-foreground truncate">
-              {user?.name || "مدير النظام"}
+              {user?.name || "موظف النظام"}
             </p>
             <p className="text-[11px] text-muted-foreground font-bold truncate">
-              {user?.department || user?.role || "ADMIN"}
+              {user?.department || user?.roleLabel || "بدون دور وظيفي"}
             </p>
           </div>
         </Link>

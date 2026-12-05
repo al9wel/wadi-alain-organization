@@ -1,12 +1,20 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
 import { userApi } from "../../api/userApi";
 import type { ApiResponse, BackendUser, PaginatedResponse, UserStats } from "@/types";
 
 export const useDeactivateUser = () => {
   const queryClient = useQueryClient();
+  const canDeactivate = usePermission(ACTIONS.USERS_DEACTIVATE);
 
   return useMutation({
-    mutationFn: (id: number | string) => userApi.deactivateUser(id),
+    mutationFn: (id: number | string) => {
+      if (!canDeactivate) {
+        return Promise.reject(new Error("ليس لديك صلاحية إيقاف المستخدمين."));
+      }
+      return userApi.deactivateUser(id);
+    },
     onMutate: async (id: number | string) => {
       await queryClient.cancelQueries({ queryKey: ["users"] });
 

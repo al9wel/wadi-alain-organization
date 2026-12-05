@@ -20,6 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
 import { useUsers } from "../../hooks/users/useUsers";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -51,7 +53,8 @@ export const AttachmentForm = ({
   onCancel,
   isLoading = false,
 }: AttachmentFormProps) => {
-  const { data: usersData, isPending: isLoadingUsers } = useUsers();
+  const canViewUsers = usePermission(ACTIONS.USERS_VIEW);
+  const { data: usersData, isPending: isLoadingUsers } = useUsers(canViewUsers);
   const users = usersData?.data ?? [];
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
