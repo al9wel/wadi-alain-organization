@@ -226,7 +226,7 @@ export function DashboardSideBar() {
           className="flex items-center gap-3 p-2 rounded-2xl bg-surface-alt/60 hover:bg-secondary/70 border border-border/70 hover:border-[#020066]/40 dark:hover:border-blue-400/50 transition-all"
         >
           <UserAvatar
-            userId={user?.id}
+            src={user?.image}
             name={user?.name}
             showStatusDot
             className="size-10"

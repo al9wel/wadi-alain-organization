@@ -3,8 +3,6 @@ import type {
   ApiResponse,
   PaginatedResponse,
   BackendUser,
-  CreateUserRequest,
-  UpdateUserRequest,
   UserFilterParams,
   CreateUserData,
   UserStats,
@@ -23,16 +21,25 @@ export const userApi = {
     return response.data;
   },
 
-  createUser: async (data: CreateUserRequest): Promise<ApiResponse<CreateUserData>> => {
-    const response = await apiClient.post<ApiResponse<CreateUserData>>("/users", data);
+  createUser: async (data: FormData): Promise<ApiResponse<CreateUserData>> => {
+    const response = await apiClient.post<ApiResponse<CreateUserData>>("/users", data, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
     return response.data;
   },
 
   updateUser: async (
     id: number | string,
-    data: UpdateUserRequest
+    data: FormData
   ): Promise<ApiResponse<BackendUser>> => {
-    const response = await apiClient.put<ApiResponse<BackendUser>>(`/users/${id}`, data);
+    data.append("_method", "PUT");
+    const response = await apiClient.post<ApiResponse<BackendUser>>(`/users/${id}`, data, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
     return response.data;
   },
 

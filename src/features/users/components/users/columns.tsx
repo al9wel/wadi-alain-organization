@@ -1,6 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Building2, Calendar, Phone } from "lucide-react";
 import type { BackendUser } from "@/types";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { Actions } from "./Actions";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,7 @@ export const columns: ColumnDef<BackendUser>[] = [
     cell: ({ row }) => {
       const user = row.original;
       const isActive = user.is_active;
+      const departments = user.departments ?? [];
       const phoneDisplay = user.phone || user.user_name;
       const formattedDate = user.created_at
         ? new Date(user.created_at).toLocaleDateString("ar-YE", {
@@ -29,6 +31,7 @@ export const columns: ColumnDef<BackendUser>[] = [
 
       return (
         <div className="flex items-center gap-4 min-w-0 flex-1">
+          {/* Avatar Tile matching Figma (39:5177): shows user.image or first 2 initials */}
           <div
             className={cn(
               "w-[72px] h-[68px] sm:w-[82px] sm:h-[76px] rounded-2xl flex items-center justify-center shrink-0 transition-colors",
@@ -37,14 +40,18 @@ export const columns: ColumnDef<BackendUser>[] = [
                 : "bg-[#e5e2d8] dark:bg-muted/70"
             )}
           >
-            <div
+            <UserAvatar
+              src={user.image}
+              name={user.name}
+              fallbackText={getInitials(user.name)}
               className={cn(
-                "size-11 rounded-full bg-white dark:bg-card flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04)] font-extrabold text-sm",
-                isActive ? "text-primary" : "text-muted-foreground"
+                "size-12 border-2 border-white dark:border-card shadow-[0_1px_2px_rgba(0,0,0,0.06)]",
+                isActive
+                  ? "bg-primary text-primary-foreground ring-[#020066]/75 dark:ring-blue-400/70"
+                  : "bg-[#4b4d68] text-white ring-muted-foreground/35"
               )}
-            >
-              {getInitials(user.name)}
-            </div>
+              fallbackClassName="text-sm font-extrabold"
+            />
           </div>
 
           <div className="min-w-0 flex-1 space-y-1.5 text-right">
@@ -84,36 +91,20 @@ export const columns: ColumnDef<BackendUser>[] = [
               )}
             </div>
 
-            <p
-              className={cn(
-                "text-xs sm:text-[13px] line-clamp-1",
-                isActive ? "text-muted-foreground" : "text-muted-foreground/80"
-              )}
-            >
-              {user.email ? user.email : `اسم المستخدم: ${user.user_name}`}
-            </p>
-
-            <div className="flex items-center flex-wrap gap-2 pt-0.5">
-              <span
+            {/* Contact Row matching Figma (39:5165) */}
+            <div className="flex items-center flex-wrap gap-2 text-xs sm:text-[13px]">
+              <p
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold",
-                  isActive
-                    ? "bg-[#f8f7f3] dark:bg-muted/30 text-foreground/80"
-                    : "bg-transparent text-muted-foreground px-1.5"
+                  "line-clamp-1",
+                  isActive ? "text-muted-foreground" : "text-muted-foreground/80"
                 )}
               >
-                <Building2
-                  className={cn(
-                    "size-3.5 shrink-0",
-                    isActive ? "text-[#cd9933]" : "text-muted-foreground/70"
-                  )}
-                />
-                <span>{user.department?.name || "بدون قسم"}</span>
-              </span>
+                {user.email ? user.email : `اسم المستخدم: ${user.user_name}`}
+              </p>
 
               <span
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold",
+                  "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold",
                   isActive
                     ? "bg-[#f8f7f3] dark:bg-muted/30 text-foreground/80"
                     : "bg-transparent text-muted-foreground px-1.5"
@@ -121,7 +112,7 @@ export const columns: ColumnDef<BackendUser>[] = [
               >
                 <Phone
                   className={cn(
-                    "size-3.5 shrink-0",
+                    "size-3 shrink-0",
                     isActive ? "text-[#cd9933]" : "text-muted-foreground/70"
                   )}
                 />
@@ -132,7 +123,7 @@ export const columns: ColumnDef<BackendUser>[] = [
 
               <span
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold",
+                  "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold",
                   isActive
                     ? "bg-[#f8f7f3] dark:bg-muted/30 text-foreground/80"
                     : "bg-transparent text-muted-foreground px-1.5"
@@ -140,12 +131,54 @@ export const columns: ColumnDef<BackendUser>[] = [
               >
                 <Calendar
                   className={cn(
-                    "size-3.5 shrink-0",
+                    "size-3 shrink-0",
                     isActive ? "text-[#cd9933]" : "text-muted-foreground/70"
                   )}
                 />
                 <span>{formattedDate}</span>
               </span>
+            </div>
+
+            {/* Multi-Department Membership Chips matching Figma (39:5170) */}
+            <div className="flex items-center flex-wrap gap-2 pt-0.5">
+              {departments.length > 0 ? (
+                departments.map((dept, index) => {
+                  const isMembershipActive = isActive && dept.is_active && dept.user_is_active;
+                  return (
+                    <span
+                      key={dept.id}
+                      className={cn(
+                        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors",
+                        isMembershipActive
+                          ? index === 0
+                            ? "bg-[#f2f2f7] dark:bg-primary/15 text-[#020066] dark:text-blue-300"
+                            : "bg-[#f7f7fa] dark:bg-muted/40 text-[#4b4d68] dark:text-foreground/80"
+                          : "bg-muted/50 text-muted-foreground"
+                      )}
+                    >
+                      <Building2
+                        className={cn(
+                          "size-3.5 shrink-0",
+                          isMembershipActive
+                            ? index === 0
+                              ? "text-[#020066] dark:text-blue-300"
+                              : "text-[#cd9933]"
+                            : "text-muted-foreground/70"
+                        )}
+                      />
+                      <span>{dept.name}</span>
+                      {(!dept.is_active || !dept.user_is_active) && (
+                        <span className="text-[10px] opacity-80">(موقوف بالقسم)</span>
+                      )}
+                    </span>
+                  );
+                })
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#f8f7f3] dark:bg-muted/30 text-muted-foreground">
+                  <Building2 className="size-3.5 shrink-0 text-muted-foreground/70" />
+                  <span>بدون قسم</span>
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -159,6 +192,17 @@ export const columns: ColumnDef<BackendUser>[] = [
       if (filterValue === "active") return row.original.is_active === true;
       if (filterValue === "inactive") return row.original.is_active === false;
       return true;
+    },
+  },
+  {
+    id: "department_filter",
+    accessorFn: (row) => (row.departments ?? []).map((d) => String(d.id)),
+    header: "الأقسام",
+    filterFn: (row, _columnId, filterValue) => {
+      if (!filterValue || filterValue === "all") return true;
+      return (row.original.departments ?? []).some(
+        (dept) => String(dept.id) === String(filterValue)
+      );
     },
   },
   {

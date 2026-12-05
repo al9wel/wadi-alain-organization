@@ -67,6 +67,7 @@ export const useDeactivateUser = () => {
 
       queryClient.invalidateQueries({ queryKey: ["users"], refetchType: "inactive" });
       queryClient.invalidateQueries({ queryKey: ["users", "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["departments"] });
     },
   });
 };

@@ -1,8 +1,12 @@
+import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
+import { useUiSettings } from "@/hooks/useUiSettings";
 import { ACTIONS } from "@/constants/permissions";
 import { ROLE_LABELS } from "@/constants/roles";
+import { ROUTES } from "@/constants/routes";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   PlusCircle,
@@ -17,12 +21,25 @@ import {
   HardDrive,
   FileText,
   Activity,
+  Paperclip,
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Unauthorized } from "@/app/pages/Unauthorized";
+import { cn } from "@/lib/utils";
 
 export function MainPage() {
   const { user } = useAuth();
+  const { showUserAttachments, setShowUserAttachments } = useUiSettings();
+
+  const handleToggleAttachments = (checked: boolean) => {
+    setShowUserAttachments(checked);
+    toast.success(
+      checked
+        ? "تم تفعيل تبويب ملحقات المستخدمين وإتاحته في صفحة المستخدمين"
+        : "تم إخفاء تبويب ملحقات المستخدمين وتعطيل الوصول إليه"
+    );
+  };
 
   // Permissions validation
   const canView = usePermission(ACTIONS.VIEW_MAIN);
@@ -106,6 +123,95 @@ export function MainPage() {
         </div>
       </div>
 
+      {/* User Attachments Tab Toggle Bar */}
+      <Card className="border-border rounded-2xl shadow-xs overflow-hidden">
+        <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5 text-right">
+            <div
+              className={cn(
+                "size-11 rounded-xl flex items-center justify-center shrink-0 transition-colors",
+                showUserAttachments
+                  ? "bg-primary/10 text-primary"
+                  : "bg-muted text-muted-foreground"
+              )}
+            >
+              <Paperclip className="size-5" />
+            </div>
+            <div className="space-y-0.5">
+              <div className="flex items-center flex-wrap gap-2">
+                <h2 className="text-sm sm:text-base font-extrabold text-foreground">
+                  تبويب ملحقات المستخدمين (User Attachments)
+                </h2>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold",
+                    showUserAttachments
+                      ? "bg-[#e8f5ee] dark:bg-emerald-950/40 text-[#1b7a4b] dark:text-emerald-400"
+                      : "bg-[#fcebea] dark:bg-red-950/40 text-[#c23b2b] dark:text-red-400"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      showUserAttachments
+                        ? "bg-[#1b7a4b] dark:bg-emerald-400"
+                        : "bg-[#c23b2b] dark:bg-red-400"
+                    )}
+                  />
+                  {showUserAttachments ? "مفعّل" : "مقفل"}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {showUserAttachments
+                  ? "تبويب الملحقات ظاهر حالياً داخل صفحة المستخدمين ويمكن الانتقال إليه وإدارة المرفقات."
+                  : "تبويب الملحقات مخفي حالياً ولا يمكن الوصول إليه؛ يظهر قسم المستخدمين فقط."}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center flex-wrap gap-3 self-end sm:self-auto shrink-0">
+            {showUserAttachments && (
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-10 px-3.5 rounded-xl border-border font-bold text-xs gap-1.5"
+              >
+                <Link to={ROUTES.DASHBOARD.USER_ATTACHMENTS}>
+                  <span>فتح الملحقات</span>
+                  <ArrowLeft className="size-3.5" />
+                </Link>
+              </Button>
+            )}
+
+            <div
+              className={cn(
+                "h-10 px-3.5 rounded-xl flex items-center gap-3 select-none transition-colors border",
+                showUserAttachments
+                  ? "bg-[#e8f5ee] dark:bg-emerald-950/35 border-emerald-200/80 dark:border-emerald-900/50"
+                  : "bg-[#fcebea] dark:bg-red-950/30 border-red-200/80 dark:border-red-900/50"
+              )}
+            >
+              <span
+                className={cn(
+                  "text-xs font-extrabold min-w-[40px] text-center",
+                  showUserAttachments
+                    ? "text-[#1b7a4b] dark:text-emerald-400"
+                    : "text-[#c23b2b] dark:text-red-400"
+                )}
+              >
+                {showUserAttachments ? "مفعّل" : "مقفل"}
+              </span>
+              <Switch
+                checked={showUserAttachments}
+                onCheckedChange={handleToggleAttachments}
+                aria-label="تفعيل أو إخفاء تبويب ملحقات المستخدمين"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Operational Modules Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {modules.map((mod) => {
@@ -139,7 +245,7 @@ export function MainPage() {
                 التحقق من الصلاحيات والعمليات (RBAC)
               </CardTitle>
               <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                المستخدم الحالي: <span className="font-bold text-foreground">{user?.name}</span> ({user?.role ? ROLE_LABELS[user.role] : "غير محدد"}) — القسم: <span className="font-bold text-foreground">{user?.department || "الإدارة العامة"}</span>
+                المستخدم الحالي: <span className="font-bold text-foreground">{user?.name}</span> ({user?.role ? ROLE_LABELS[user.role] : "غير محدد"}) — الأقسام: <span className="font-bold text-foreground">{user?.department || "بدون قسم"}</span>
               </CardDescription>
             </div>
           </div>

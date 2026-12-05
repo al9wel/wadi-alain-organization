@@ -1,9 +1,36 @@
+import { useEffect } from "react";
 import { Outlet } from "react-router-dom";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/features/profile/hooks/useProfile";
+import { normalizeUser } from "@/types";
 import { DashboardSideBar } from "./DashboardSideBar";
 import { DashboardNavbar } from "./DashboardNavbar";
 
 export function DashboardLayout() {
+  const { user, token, setUser } = useAuth();
+  const { data: profileData } = useProfile();
+
+  useEffect(() => {
+    const backendUser = profileData?.data;
+    if (!backendUser) return;
+
+    const nextUser = normalizeUser(backendUser);
+    const hasChanged =
+      !user ||
+      user.name !== nextUser.name ||
+      user.phone !== nextUser.phone ||
+      user.email !== nextUser.email ||
+      user.image !== nextUser.image ||
+      user.department !== nextUser.department ||
+      user.isActive !== nextUser.isActive ||
+      JSON.stringify(user.departments ?? []) !== JSON.stringify(nextUser.departments);
+
+    if (hasChanged) {
+      setUser(nextUser, token);
+    }
+  }, [profileData?.data, setUser, token, user]);
+
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="flex min-h-screen w-full bg-background text-foreground transition-colors" dir="rtl">

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Building2,
@@ -9,15 +10,17 @@ import {
   Loader2,
   Mail,
   Phone,
+  SquarePen,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLE_LABELS } from "@/constants/roles";
 import { ROUTES } from "@/constants/routes";
+import { Button } from "@/components/ui/button";
 import ErrorState from "@/app/pages/ErrorState";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { useProfile } from "../hooks/useProfile";
 import { EditProfileDialog } from "../components/EditProfileDialog";
-import { ProfileDocumentsCard } from "../components/ProfileDocumentsCard";
+import { cn } from "@/lib/utils";
 
 function getDottedInitials(name?: string): string {
   if (!name || !name.trim()) return "م";
@@ -27,6 +30,7 @@ function getDottedInitials(name?: string): string {
 }
 
 export const ProfilePage = () => {
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const { user: sessionUser } = useAuth();
   const { data, isPending, isError, refetch } = useProfile();
 
@@ -46,6 +50,7 @@ export const ProfilePage = () => {
   }
 
   const profile = data.data;
+  const departments = profile.departments ?? [];
   const roleLabel = sessionUser?.role ? ROLE_LABELS[sessionUser.role] : "مستخدم النظام";
   const phoneDisplay = profile.phone || profile.user_name;
 
@@ -71,11 +76,18 @@ export const ProfilePage = () => {
             الملف الشخصي
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            إدارة بياناتك الشخصية وإعدادات الأمان والمستندات المرتبطة بحسابك
+            إدارة بياناتك الشخصية وصورتك ومعلومات التواصل المرتبطة بحسابك
           </p>
         </div>
 
-        <EditProfileDialog profile={profile} />
+        <Button
+          type="button"
+          onClick={() => setIsEditOpen(true)}
+          className="h-11 px-5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-auto"
+        >
+          <SquarePen className="size-4" />
+          <span>تعديل الملف الشخصي</span>
+        </Button>
       </div>
 
       {/* Figma Identity Card */}
@@ -93,20 +105,26 @@ export const ProfilePage = () => {
           {/* Avatar overlapping the cover */}
           <div className="relative -mt-12 mb-4 inline-flex">
             <UserAvatar
-              userId={profile.id}
+              src={profile.image}
               name={profile.name}
               fallbackText={getDottedInitials(profile.name)}
               className="size-24 sm:size-28 rounded-full border-4 border-card ring-2 ring-[#020066]/85 dark:ring-blue-400/80 shadow-md bg-[#020066]"
               fallbackClassName="text-2xl sm:text-3xl font-extrabold text-[#cd9933]"
             />
-            <div className="absolute bottom-1 left-0 size-7 rounded-full bg-[#cd9933] border-2 border-card flex items-center justify-center text-white">
-              <Camera className="size-3.5" />
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsEditOpen(true)}
+              title="تغيير الصورة الشخصية"
+              aria-label="تغيير الصورة الشخصية"
+              className="absolute bottom-1 left-0 size-8 rounded-full bg-[#cd9933] hover:bg-[#b88628] border-2 border-card flex items-center justify-center text-white shadow-xs transition-colors cursor-pointer"
+            >
+              <Camera className="size-4" />
+            </button>
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-            {/* Name, Department & Role */}
-            <div className="space-y-2 text-right">
+            {/* Name, Departments & Role */}
+            <div className="space-y-2.5 text-right">
               <div className="flex items-center flex-wrap gap-2.5">
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
                   {profile.name}
@@ -119,14 +137,38 @@ export const ProfilePage = () => {
                 )}
               </div>
 
-              <div className="flex items-center flex-wrap gap-2.5 text-sm">
-                <span className="text-muted-foreground font-medium flex items-center gap-1.5">
-                  <Building2 className="size-4 text-[#cd9933]" />
-                  {profile.department?.name || "الإدارة العامة"}
-                </span>
+              <div className="flex items-center flex-wrap gap-2 text-sm">
                 <span className="inline-flex items-center rounded-full bg-[var(--brand-secondary-subtle)] text-[var(--text-accent)] px-3 py-1 text-xs font-bold">
                   {roleLabel}
                 </span>
+
+                {departments.length > 0 ? (
+                  departments.map((dept) => {
+                    const isDeptMembershipActive = dept.is_active && dept.user_is_active;
+                    return (
+                      <span
+                        key={dept.id}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
+                          isDeptMembershipActive
+                            ? "bg-[#f2f2f7] dark:bg-primary/15 text-[#020066] dark:text-blue-300"
+                            : "bg-muted/60 text-muted-foreground"
+                        )}
+                      >
+                        <Building2 className="size-3.5 shrink-0" />
+                        <span>{dept.name}</span>
+                        {!isDeptMembershipActive && (
+                          <span className="text-[10px] opacity-80">(موقوف)</span>
+                        )}
+                      </span>
+                    );
+                  })
+                ) : (
+                  <span className="text-muted-foreground font-medium flex items-center gap-1.5 text-xs">
+                    <Building2 className="size-4 text-[#cd9933]" />
+                    بدون قسم محدد
+                  </span>
+                )}
               </div>
             </div>
 
@@ -183,10 +225,80 @@ export const ProfilePage = () => {
         </div>
       </div>
 
-      {/* Personal Documents & Completeness Section matching Figma */}
-      <ProfileDocumentsCard
-        userId={profile.id}
-        hasEmail={Boolean(profile.email)}
+      {/* Assigned Departments Card (pure profile info, no user-attachments) */}
+      <div className="bg-card border border-border rounded-3xl p-6 sm:p-7 shadow-xs space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="size-10 rounded-xl bg-secondary text-primary flex items-center justify-center shrink-0">
+              <Building2 className="size-5" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-extrabold text-foreground">
+                الأقسام المنتمي إليها
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                الأقسام الإدارية المرتبطة بحسابك وحالة عضويتك داخل كل قسم
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center rounded-full bg-surface-alt border border-border px-3 py-1 text-xs font-bold text-foreground">
+            {departments.length} {departments.length === 1 ? "قسم" : "أقسام"}
+          </span>
+        </div>
+
+        {departments.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-surface-alt/40 p-6 text-center text-xs text-muted-foreground font-medium">
+            حسابك غير مرتبط بأي قسم إداري حالياً.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {departments.map((dept) => {
+              const isMembershipActive = dept.is_active && dept.user_is_active;
+              return (
+                <div
+                  key={dept.id}
+                  className="rounded-2xl border border-border bg-surface-alt/40 p-4 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="size-10 rounded-xl bg-card border border-border flex items-center justify-center text-primary shrink-0">
+                      <Building2 className="size-4" />
+                    </div>
+                    <div className="min-w-0 text-right">
+                      <p className="text-sm font-extrabold text-foreground truncate">
+                        {dept.name}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {!dept.is_active
+                          ? "القسم موقوف حالياً"
+                          : dept.user_is_active
+                            ? "عضوية نشطة في القسم"
+                            : "العضوية موقوفة في هذا القسم"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0",
+                      isMembershipActive
+                        ? "bg-[#e8f5ee] dark:bg-emerald-950/40 text-[#1b7a4b] dark:text-emerald-400"
+                        : "bg-[#fcebea] dark:bg-red-950/40 text-[#c23b2b] dark:text-red-400"
+                    )}
+                  >
+                    {isMembershipActive ? "نشط" : "موقوف"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Edit Profile Dialog */}
+      <EditProfileDialog
+        profile={profile}
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
       />
     </div>
   );

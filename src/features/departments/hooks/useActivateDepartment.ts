@@ -81,13 +81,11 @@ export const useActivateDepartment = () => {
         }
       );
 
-      queryClient.invalidateQueries({
-        queryKey: ["departments"],
-        refetchType: "inactive",
-      });
+      queryClient.invalidateQueries({ queryKey: ["departments"] });
       queryClient.invalidateQueries({ queryKey: ["departments", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["users"] });
       queryClient.invalidateQueries({ queryKey: ["users", "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
       queryClient.invalidateQueries({ queryKey: ["activity-logs"] });
     },
   });

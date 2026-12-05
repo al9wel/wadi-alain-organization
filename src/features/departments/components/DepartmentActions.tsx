@@ -11,6 +11,7 @@ import {
   MoreHorizontal,
   Power,
   SquarePen,
+  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ import { useUpdateDepartment } from "../hooks/useUpdateDepartment";
 import { useActivateDepartment } from "../hooks/useActivateDepartment";
 import { useDeactivateDepartment } from "../hooks/useDeactivateDepartment";
 import { DepartmentForm } from "./DepartmentForm";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import type { CreateDepartmentRequest, Department } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -88,7 +90,7 @@ export const DepartmentActions = ({ department }: DepartmentActionsProps) => {
                 setConfirmDeactivate({
                   message:
                     errData.message ||
-                    "هذا القسم يحتوي على موظفين نشطين. سيتم إيقاف القسم مع جميع الموظفين التابعين له، يرجى التأكيد للمتابعة.",
+                    "هذا القسم يحتوي على موظفين نشطين. سيتم إيقاف القسم وإيقاف هؤلاء الموظفين في هذا القسم فقط دون التأثير على باقي الأقسام، يرجى التأكيد للمتابعة.",
                   activeUsersCount: errData.errors.active_users_count ?? 0,
                 });
                 return;
@@ -255,7 +257,7 @@ export const DepartmentActions = ({ department }: DepartmentActionsProps) => {
 
       {/* View Dialog */}
       <Dialog open={isViewOpen} onOpenChange={setIsViewOpen}>
-        <DialogContent className="max-w-[480px] p-6 rounded-3xl" dir="rtl">
+        <DialogContent className="max-w-[540px] p-6 rounded-3xl max-h-[88vh] overflow-y-auto" dir="rtl">
           <DialogHeader className="text-right space-y-3">
             <div className="flex items-center gap-3.5">
               <div className="size-14 rounded-2xl bg-secondary flex items-center justify-center text-primary shrink-0">
@@ -307,6 +309,69 @@ export const DepartmentActions = ({ department }: DepartmentActionsProps) => {
                       })
                     : "غير متوفر"}
                 </span>
+              </div>
+
+              {/* Department Assigned Users List */}
+              <div className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground flex items-center gap-1.5 font-bold">
+                    <Users className="size-3.5" />
+                    الموظفون المنتمون للقسم
+                  </span>
+                  <span className="inline-flex items-center rounded-full bg-card border border-border px-2.5 py-0.5 text-[11px] font-bold text-foreground">
+                    {department.users_count ?? department.users?.length ?? 0}
+                  </span>
+                </div>
+
+                {department.users && department.users.length > 0 ? (
+                  <div className="space-y-2 max-h-[220px] overflow-y-auto pl-1">
+                    {department.users.map((member) => {
+                      const isActiveInDept = member.is_active_in_department ?? true;
+                      return (
+                        <div
+                          key={member.id}
+                          className="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-card border border-border/70"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <UserAvatar
+                              src={member.image}
+                              name={member.name}
+                              className="size-9"
+                              fallbackClassName="text-xs"
+                            />
+                            <div className="min-w-0 text-right">
+                              <p className="text-xs font-extrabold text-foreground truncate">
+                                {member.name}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground font-mono truncate" dir="ltr">
+                                {member.phone || member.user_name}
+                              </p>
+                            </div>
+                          </div>
+
+                          <span
+                            className={cn(
+                              "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0",
+                              isActiveInDept && member.is_active
+                                ? "bg-[#e8f5ee] dark:bg-emerald-950/40 text-[#1b7a4b] dark:text-emerald-400"
+                                : "bg-[#fcebea] dark:bg-red-950/40 text-[#c23b2b] dark:text-red-400"
+                            )}
+                          >
+                            {!member.is_active
+                              ? "حساب موقوف"
+                              : isActiveInDept
+                                ? "نشط بالقسم"
+                                : "موقوف بالقسم"}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-muted-foreground text-center py-2">
+                    لا يوجد موظفون مرتبطون بهذا القسم حالياً.
+                  </p>
+                )}
               </div>
             </div>
 

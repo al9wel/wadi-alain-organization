@@ -3,6 +3,7 @@ import { Users, Paperclip, ChevronLeft } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { ACTIONS } from "@/constants/permissions";
 import { usePermission } from "@/hooks/usePermission";
+import { useUiSettings } from "@/hooks/useUiSettings";
 import Unauthorized from "@/app/pages/Unauthorized";
 import { UserStatisticsCards } from "../components/UserStatisticsCards";
 import { CreateUserDialog } from "../components/users/CreateUserDialog";
@@ -13,11 +14,13 @@ import { cn } from "@/lib/utils";
 export const UsersLayout = () => {
   const { pathname } = useLocation();
   const canView = usePermission(ACTIONS.VIEW_USERS);
+  const { showUserAttachments } = useUiSettings();
   const { data: statsData, isPending: isStatsPending } = useUserStats();
 
   if (!canView) return <Unauthorized />;
 
-  const isAttachmentsActive = pathname.startsWith(ROUTES.DASHBOARD.USER_ATTACHMENTS);
+  const isAttachmentsActive =
+    showUserAttachments && pathname.startsWith(ROUTES.DASHBOARD.USER_ATTACHMENTS);
   const isUsersActive =
     pathname.startsWith(ROUTES.DASHBOARD.USERS) && !isAttachmentsActive;
 
@@ -28,12 +31,16 @@ export const UsersLayout = () => {
       icon: Users,
       isActive: isUsersActive,
     },
-    {
-      title: "ملحقات المستخدمين",
-      path: ROUTES.DASHBOARD.USER_ATTACHMENTS,
-      icon: Paperclip,
-      isActive: isAttachmentsActive,
-    },
+    ...(showUserAttachments
+      ? [
+          {
+            title: "ملحقات المستخدمين",
+            path: ROUTES.DASHBOARD.USER_ATTACHMENTS,
+            icon: Paperclip,
+            isActive: isAttachmentsActive,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -68,27 +75,31 @@ export const UsersLayout = () => {
 
       {/* Top Sub-Navigation Bar (Right) + Add Action Button (Left) */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 bg-card border border-border shadow-xs rounded-2xl self-start sm:self-auto">
-          {mainLinks.map((link) => {
-            const Icon = link.icon;
-            return (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                end={link.path === ROUTES.DASHBOARD.USERS}
-                className={cn(
-                  "flex items-center gap-2.5 px-4 py-2 rounded-xl transition-all text-sm",
-                  link.isActive
-                    ? "bg-primary text-primary-foreground font-extrabold shadow-xs"
-                    : "hover:bg-muted/60 text-muted-foreground hover:text-foreground font-bold"
-                )}
-              >
-                <Icon className="size-4 shrink-0" />
-                <span>{link.title}</span>
-              </NavLink>
-            );
-          })}
-        </div>
+        {showUserAttachments ? (
+          <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 bg-card border border-border shadow-xs rounded-2xl self-start sm:self-auto">
+            {mainLinks.map((link) => {
+              const Icon = link.icon;
+              return (
+                <NavLink
+                  key={link.path}
+                  to={link.path}
+                  end={link.path === ROUTES.DASHBOARD.USERS}
+                  className={cn(
+                    "flex items-center gap-2.5 px-4 py-2 rounded-xl transition-all text-sm",
+                    link.isActive
+                      ? "bg-primary text-primary-foreground font-extrabold shadow-xs"
+                      : "hover:bg-muted/60 text-muted-foreground hover:text-foreground font-bold"
+                  )}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span>{link.title}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        ) : (
+          <div />
+        )}
 
         <div className="self-start sm:self-auto">
           {isAttachmentsActive ? <CreateAttachmentDialog /> : <CreateUserDialog />}

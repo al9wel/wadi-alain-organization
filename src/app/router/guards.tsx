@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/useAuth";
+import { useUiSettings } from "@/hooks/useUiSettings";
 import { Unauthorized } from "@/app/pages/Unauthorized";
 
 export function ProtectedRoute({ allowedRoles }: { allowedRoles?: readonly string[] }) {
@@ -30,4 +32,14 @@ export function PublicRoute() {
   }
 
   return <Outlet />;
+}
+
+export function UserAttachmentsRoute({ children }: { children: ReactNode }) {
+  const { showUserAttachments } = useUiSettings();
+
+  if (!showUserAttachments) {
+    return <Navigate to={ROUTES.DASHBOARD.USERS} replace />;
+  }
+
+  return <>{children}</>;
 }
