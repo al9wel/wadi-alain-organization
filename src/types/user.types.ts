@@ -84,6 +84,7 @@ export interface UserStats {
   users_count: number;
   active_users_count: number;
   inactive_users_count: number;
+  super_admins_count: number;
 }
 
 export interface UserFilterParams {

@@ -1,4 +1,4 @@
-import { Users, UserCheck, UserX } from "lucide-react";
+import { Users, UserCheck, UserX, ShieldCheck } from "lucide-react";
 import { KpiCard } from "@/components/common/KpiCard";
 import type { UserStats } from "@/types";
 
@@ -14,7 +14,7 @@ export function UserStatisticsCards({
   isPending = false,
 }: UserStatisticsCardsProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" dir="rtl">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" dir="rtl">
       <KpiCard
         title="إجمالي المستخدمين"
         value={stats?.users_count ?? fallbackTotal}
@@ -37,6 +37,14 @@ export function UserStatisticsCards({
         subtitle="معطلة مؤقتاً ومحفوظة سجلاتها"
         icon={UserX}
         variant="warning"
+        isLoading={isPending}
+      />
+      <KpiCard
+        title="مديرو النظام"
+        value={stats?.super_admins_count ?? 0}
+        subtitle="حسابات بصلاحيات إدارة كاملة"
+        icon={ShieldCheck}
+        variant="gold"
         isLoading={isPending}
       />
     </div>
