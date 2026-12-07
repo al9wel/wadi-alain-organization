@@ -15,12 +15,19 @@ import {
   Database,
   Building2,
   Lock,
+  LayoutDashboard,
+  LogOut,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
+import { useAuth } from "@/hooks/useAuth";
+import { useLogout } from "@/features/auth/hooks/useLogout";
 import { GeometricGridBackground } from "../components/GeometricGridBackground";
 
 export function LandingPage() {
+  const { isAuthenticated } = useAuth();
+  const { mutate: logout, isPending: isLoggingOut } = useLogout();
   const features = [
     {
       icon: ShieldCheck,
@@ -132,15 +139,46 @@ export function LandingPage() {
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link to={ROUTES.PUBLIC.AUTH}>
-                  <Button
-                    size="lg"
-                    className="h-12 px-8 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm gap-2 shadow-sm cursor-pointer"
-                  >
-                    <span>دخول النظام</span>
-                    <ArrowLeft className="size-4" />
-                  </Button>
-                </Link>
+                {isAuthenticated ? (
+                  <>
+                    <Link to={ROUTES.DASHBOARD.ROOT}>
+                      <Button
+                        size="lg"
+                        className="h-12 px-8 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm gap-2 shadow-sm cursor-pointer"
+                      >
+                        <LayoutDashboard className="size-4" />
+                        <span>الذهاب إلى لوحة التحكم</span>
+                        <ArrowLeft className="size-4" />
+                      </Button>
+                    </Link>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      disabled={isLoggingOut}
+                      onClick={() => logout(undefined)}
+                      className="h-12 px-6 rounded-xl border-destructive/30 bg-card hover:bg-destructive/10 text-destructive hover:text-destructive font-bold text-sm gap-2 cursor-pointer"
+                    >
+                      {isLoggingOut ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <LogOut className="size-4" />
+                      )}
+                      <span>تسجيل الخروج</span>
+                    </Button>
+                  </>
+                ) : (
+                  <Link to={ROUTES.PUBLIC.AUTH}>
+                    <Button
+                      size="lg"
+                      className="h-12 px-8 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm gap-2 shadow-sm cursor-pointer"
+                    >
+                      <span>دخول النظام</span>
+                      <ArrowLeft className="size-4" />
+                    </Button>
+                  </Link>
+                )}
 
                 <a href="#features">
                   <Button
@@ -371,16 +409,47 @@ export function LandingPage() {
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl mx-auto">
             بوابة رقمية مخصصة لأعضاء وكوادر مؤسسة وادي العين لتنظيم وتوثيق الأنشطة والمشاريع والمستندات الرسمية.
           </p>
-          <div className="pt-2">
-            <Link to={ROUTES.PUBLIC.AUTH}>
-              <Button
-                size="lg"
-                className="h-12 px-8 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm gap-2 shadow-sm cursor-pointer"
-              >
-                <span>دخول النظام</span>
-                <ArrowLeft className="size-4" />
-              </Button>
-            </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {isAuthenticated ? (
+              <>
+                <Link to={ROUTES.DASHBOARD.ROOT}>
+                  <Button
+                    size="lg"
+                    className="h-12 px-8 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm gap-2 shadow-sm cursor-pointer"
+                  >
+                    <LayoutDashboard className="size-4" />
+                    <span>الذهاب إلى لوحة التحكم</span>
+                    <ArrowLeft className="size-4" />
+                  </Button>
+                </Link>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  disabled={isLoggingOut}
+                  onClick={() => logout(undefined)}
+                  className="h-12 px-6 rounded-xl border-destructive/30 bg-card hover:bg-destructive/10 text-destructive hover:text-destructive font-bold text-sm gap-2 cursor-pointer"
+                >
+                  {isLoggingOut ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <LogOut className="size-4" />
+                  )}
+                  <span>تسجيل الخروج</span>
+                </Button>
+              </>
+            ) : (
+              <Link to={ROUTES.PUBLIC.AUTH}>
+                <Button
+                  size="lg"
+                  className="h-12 px-8 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm gap-2 shadow-sm cursor-pointer"
+                >
+                  <span>دخول النظام</span>
+                  <ArrowLeft className="size-4" />
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
       </section>

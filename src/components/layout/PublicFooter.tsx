@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
 import { ROUTES } from "@/constants/routes";
+import { useAuth } from "@/hooks/useAuth";
+import { useLogout } from "@/features/auth/hooks/useLogout";
 import logoImg from "@/assets/logo.png";
 
 export function PublicFooter() {
+  const { isAuthenticated } = useAuth();
+  const { mutate: logout, isPending: isLoggingOut } = useLogout();
   return (
     <footer id="contact" className="border-t border-border bg-card text-foreground transition-colors" dir="rtl">
       <div className="container mx-auto px-4 sm:px-6 lg:px-16 py-12 lg:py-16">
@@ -50,11 +54,34 @@ export function PublicFooter() {
                   إحصائيات المنظومة
                 </a>
               </li>
-              <li>
-                <Link to={ROUTES.PUBLIC.AUTH} className="hover:text-primary transition-colors">
-                  تسجيل الدخول
-                </Link>
-              </li>
+              {isAuthenticated ? (
+                <>
+                  <li>
+                    <Link
+                      to={ROUTES.DASHBOARD.ROOT}
+                      className="hover:text-primary transition-colors font-bold"
+                    >
+                      الذهاب إلى لوحة التحكم
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      disabled={isLoggingOut}
+                      onClick={() => logout(undefined)}
+                      className="text-destructive hover:underline transition-colors cursor-pointer"
+                    >
+                      تسجيل الخروج
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <li>
+                  <Link to={ROUTES.PUBLIC.AUTH} className="hover:text-primary transition-colors">
+                    تسجيل الدخول
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
