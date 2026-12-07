@@ -22,10 +22,10 @@ export function KpiCard({
   className,
 }: KpiCardProps) {
   const iconVariants = {
-    navy: "bg-[#020066]/10 text-[#020066] dark:bg-[#020066]/30 dark:text-blue-300",
-    gold: "bg-[#cd9933]/15 text-[#b07d1c] dark:bg-[#cd9933]/25 dark:text-amber-300",
-    success: "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400",
-    warning: "bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400",
+    navy: "bg-[#020066]/10 text-[#020066] dark:bg-white/10 dark:text-white",
+    gold: "bg-[#cd9933]/15 text-[#b07d1c] dark:bg-[#f2be1a]/15 dark:text-[#f5c62c]",
+    success: "bg-emerald-500/10 text-emerald-600 dark:bg-[#13261d] dark:text-[#6ee7b7]",
+    warning: "bg-amber-500/10 text-amber-600 dark:bg-[#2b2312] dark:text-[#fcd34d]",
     default: "bg-muted text-foreground",
   };
 

@@ -30,12 +30,12 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           className={cn(
             "size-[22px] rounded-[6px] border-[1.5px] transition-all flex items-center justify-center shrink-0",
             checked
-              ? "bg-[#020066] border-[#020066] text-white"
-              : "bg-white border-[#e2e2ea] hover:border-gray-400",
+              ? "bg-primary border-primary text-primary-foreground"
+              : "bg-card border-border hover:border-primary/60",
             className
           )}
         >
-          {checked && <Check className="size-3.5 stroke-[3] text-white" />}
+          {checked && <Check className="size-3.5 stroke-[3] text-primary-foreground" />}
         </div>
       </label>
     );

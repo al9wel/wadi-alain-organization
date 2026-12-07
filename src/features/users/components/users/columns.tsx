@@ -51,7 +51,7 @@ export const columns: ColumnDef<BackendUser>[] = [
               className={cn(
                 "size-12 border-2 border-white dark:border-card shadow-[0_1px_2px_rgba(0,0,0,0.06)]",
                 isActive
-                  ? "bg-primary text-primary-foreground ring-[#020066]/75 dark:ring-blue-400/70"
+                  ? "bg-primary text-primary-foreground ring-[#020066]/75 dark:ring-[#f2be1a]/70"
                   : "bg-[#4b4d68] text-white ring-muted-foreground/35"
               )}
               fallbackClassName="text-sm font-extrabold"
@@ -162,8 +162,8 @@ export const columns: ColumnDef<BackendUser>[] = [
                         "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors",
                         isMembershipActive
                           ? index === 0
-                            ? "bg-[#f2f2f7] dark:bg-primary/15 text-[#020066] dark:text-blue-300"
-                            : "bg-[#f7f7fa] dark:bg-muted/40 text-[#4b4d68] dark:text-foreground/80"
+                            ? "bg-[#f2f2f7] dark:bg-[#2a2a30] text-[#020066] dark:text-white"
+                            : "bg-[#f7f7fa] dark:bg-muted/40 text-[#4b4d68] dark:text-white/90"
                           : "bg-muted/50 text-muted-foreground"
                       )}
                     >
@@ -172,8 +172,8 @@ export const columns: ColumnDef<BackendUser>[] = [
                           "size-3.5 shrink-0",
                           isMembershipActive
                             ? index === 0
-                              ? "text-[#020066] dark:text-blue-300"
-                              : "text-[#cd9933]"
+                              ? "text-[#020066] dark:text-[#f2be1a]"
+                              : "text-[#cd9933] dark:text-[#f5c62c]"
                             : "text-muted-foreground/70"
                         )}
                       />

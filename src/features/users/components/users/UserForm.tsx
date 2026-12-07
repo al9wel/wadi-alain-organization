@@ -394,7 +394,7 @@ export const UserForm = ({
                 type="button"
                 disabled={isLoading || isLoadingDepts}
                 onClick={() => handleAddDepartment()}
-                className="h-10 px-3.5 rounded-xl bg-[#f2f2f7] hover:bg-[#e7e7f2] dark:bg-primary/15 border-[1.5px] border-dashed border-[#020066] dark:border-blue-400 text-[#020066] dark:text-blue-300 font-bold text-xs flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+                className="h-10 px-3.5 rounded-xl bg-[#f2f2f7] hover:bg-[#e7e7f2] dark:bg-[#f2be1a]/12 dark:hover:bg-[#f2be1a]/20 border-[1.5px] border-dashed border-[#020066] dark:border-[#f2be1a]/70 text-[#020066] dark:text-[#f5c62c] font-bold text-xs flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
               >
                 <Plus className="size-3.5" />
                 <span>إضافة لقسم</span>

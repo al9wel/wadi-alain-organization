@@ -57,7 +57,7 @@ export function DashboardNavbar() {
         {/* User Chip */}
         <Link
           to={ROUTES.DASHBOARD.PROFILE}
-          className="flex items-center gap-2.5 rounded-full py-1 pr-1.5 pl-1.5 sm:pl-3.5 bg-surface-alt/70 hover:bg-secondary/80 border border-border/80 hover:border-[#020066]/40 dark:hover:border-blue-400/50 transition-all"
+          className="flex items-center gap-2.5 rounded-full py-1 pr-1.5 pl-1.5 sm:pl-3.5 bg-surface-alt/70 hover:bg-secondary/80 border border-border/80 hover:border-[#020066]/40 dark:hover:border-[#f2be1a]/50 transition-all"
         >
           <UserAvatar
             src={user?.image}

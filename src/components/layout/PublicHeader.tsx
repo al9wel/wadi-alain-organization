@@ -21,7 +21,7 @@ export function PublicHeader() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-16 h-[72px] sm:h-[81px] flex items-center justify-between gap-4">
         {/* Brand */}
         <Link to={ROUTES.PUBLIC.ROOT} className="flex items-center gap-3 select-none shrink-0">
-          <div className="size-11 sm:size-12 rounded-2xl bg-card border border-border flex items-center justify-center p-1.5 shadow-xs shrink-0">
+          <div className="size-11 sm:size-12 rounded-2xl bg-card dark:bg-white border border-border dark:border-[#f2be1a]/30 flex items-center justify-center p-1.5 shadow-xs shrink-0">
             <img
               src={logoImg}
               alt="شعار مؤسسة وادي العين"
@@ -32,7 +32,7 @@ export function PublicHeader() {
             <span className="font-extrabold text-sm sm:text-base text-foreground leading-tight">
               مؤسسة وادي العين
             </span>
-            <span className="font-bold text-[11px] sm:text-xs text-[#8f6b24] dark:text-[#e6cc99] leading-tight">
+            <span className="font-bold text-[11px] sm:text-xs text-[#8f6b24] dark:text-[#f5c62c] leading-tight">
               للتنمية المجتمعية
             </span>
           </div>
