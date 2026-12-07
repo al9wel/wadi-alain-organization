@@ -4,8 +4,13 @@ import type {
   AuthResponseData,
   BackendUser,
   ChangePasswordPayload,
+  ForgotPasswordOtpResponseData,
+  ForgotPasswordPayload,
   LoginCredentials,
   LogoutPayload,
+  UpdateProfilePasswordPayload,
+  VerifyResetOtpPayload,
+  VerifyResetOtpResponseData,
 } from "@/types";
 
 export const login = async (
@@ -52,9 +57,65 @@ export const getMe = async (): Promise<ApiResponse<BackendUser>> => {
   return response.data;
 };
 
+export const forgotPassword = async (
+  payload: ForgotPasswordPayload
+): Promise<ApiResponse<ForgotPasswordOtpResponseData>> => {
+  const response = await apiClient.post<
+    ApiResponse<ForgotPasswordOtpResponseData>
+  >("/auth/forgot-password", {
+    email: payload.email.trim().toLowerCase(),
+  });
+  return response.data;
+};
+
+export const resendForgotPasswordOtp = async (
+  payload: ForgotPasswordPayload
+): Promise<ApiResponse<ForgotPasswordOtpResponseData>> => {
+  const response = await apiClient.post<
+    ApiResponse<ForgotPasswordOtpResponseData>
+  >("/auth/forgot-password/resend", {
+    email: payload.email.trim().toLowerCase(),
+  });
+  return response.data;
+};
+
+export const verifyForgotPasswordOtp = async (
+  payload: VerifyResetOtpPayload
+): Promise<ApiResponse<VerifyResetOtpResponseData>> => {
+  const response = await apiClient.post<
+    ApiResponse<VerifyResetOtpResponseData>
+  >("/auth/forgot-password/verify", {
+    email: payload.email.trim().toLowerCase(),
+    code: payload.code.trim(),
+  });
+  return response.data;
+};
+
+export const updateProfilePassword = async (
+  payload: UpdateProfilePasswordPayload,
+  resetToken?: string
+): Promise<ApiResponse<BackendUser>> => {
+  const response = await apiClient.put<ApiResponse<BackendUser>>(
+    "/auth/me/password",
+    payload,
+    resetToken
+      ? {
+          headers: {
+            Authorization: `Bearer ${resetToken}`,
+          },
+        }
+      : undefined
+  );
+  return response.data;
+};
+
 export const authApi = {
   login,
   changePassword,
   logout,
   getMe,
+  forgotPassword,
+  resendForgotPasswordOtp,
+  verifyForgotPasswordOtp,
+  updateProfilePassword,
 };

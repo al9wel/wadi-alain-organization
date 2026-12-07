@@ -7,7 +7,7 @@ export function LoginPage() {
   const navigate = useNavigate();
 
   const handleForgotPassword = () => {
-    navigate(ROUTES.PUBLIC.CHANGE_PASSWORD);
+    navigate(ROUTES.PUBLIC.FORGOT_PASSWORD);
   };
 
   return (

@@ -6,6 +6,7 @@ import type {
   UserFilterParams,
   CreateUserData,
   UserStats,
+  UpdateUserDepartmentStatusRequest,
 } from "@/types";
 
 export const userApi = {
@@ -55,6 +56,16 @@ export const userApi = {
 
   deactivateUser: async (id: number | string): Promise<ApiResponse<BackendUser>> => {
     const response = await apiClient.patch<ApiResponse<BackendUser>>(`/users/${id}/deactivate`);
+    return response.data;
+  },
+
+  updateUserDepartmentStatus: async (
+    payload: UpdateUserDepartmentStatusRequest
+  ): Promise<ApiResponse<BackendUser>> => {
+    const response = await apiClient.patch<ApiResponse<BackendUser>>(
+      "/users/department-status",
+      payload
+    );
     return response.data;
   },
 };

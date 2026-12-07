@@ -13,6 +13,9 @@ export function DashboardNavbar() {
     if (location.pathname === ROUTES.DASHBOARD.SETTINGS) {
       return "الإعدادات";
     }
+    if (location.pathname === ROUTES.DASHBOARD.PROFILE_EDIT) {
+      return "تعديل الملف الشخصي";
+    }
     if (location.pathname === ROUTES.DASHBOARD.PROFILE) {
       return "الملف الشخصي";
     }

@@ -5,6 +5,7 @@ export const ROUTES = {
   PUBLIC: {
     ROOT: "/",
     AUTH: "/auth",
+    FORGOT_PASSWORD: "/auth/forgot-password",
     CHANGE_PASSWORD: "/auth/change-password",
     PASSWORD_CHANGED: "/auth/password-changed",
     UNAUTHORIZED: "/unauthorized",
@@ -17,6 +18,7 @@ export const ROUTES = {
     USER_ATTACHMENTS: "/dashboard/users/attachments",
     ACTIVITY_LOGS: "/dashboard/activity-logs",
     PROFILE: "/dashboard/profile",
+    PROFILE_EDIT: "/dashboard/profile/edit",
     SETTINGS: "/dashboard/settings",
   },
 } as const;

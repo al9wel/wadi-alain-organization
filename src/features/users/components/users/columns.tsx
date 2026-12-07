@@ -1,8 +1,9 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { Building2, Calendar, Phone, ShieldCheck } from "lucide-react";
+import { AtSign, Building2, Calendar, Phone, ShieldCheck } from "lucide-react";
 import type { BackendUser } from "@/types";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { Actions } from "./Actions";
+import { DepartmentMembershipChip } from "./DepartmentMembershipChip";
 import { cn } from "@/lib/utils";
 
 function getInitials(name: string): string {
@@ -104,14 +105,38 @@ export const columns: ColumnDef<BackendUser>[] = [
 
             {/* Contact Row matching Figma (39:5165) */}
             <div className="flex items-center flex-wrap gap-2 text-xs sm:text-[13px]">
-              <p
-                className={cn(
-                  "line-clamp-1",
-                  isActive ? "text-muted-foreground" : "text-muted-foreground/80"
-                )}
-              >
-                {user.email ? user.email : `اسم المستخدم: ${user.user_name}`}
-              </p>
+              {user.email && (
+                <p
+                  className={cn(
+                    "line-clamp-1",
+                    isActive ? "text-muted-foreground" : "text-muted-foreground/80"
+                  )}
+                  dir="ltr"
+                >
+                  {user.email}
+                </p>
+              )}
+
+              {user.user_name && (
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold",
+                    isActive
+                      ? "bg-[#f8f7f3] dark:bg-muted/30 text-foreground/80"
+                      : "bg-transparent text-muted-foreground px-1.5"
+                  )}
+                >
+                  <AtSign
+                    className={cn(
+                      "size-3 shrink-0",
+                      isActive ? "text-[#cd9933]" : "text-muted-foreground/70"
+                    )}
+                  />
+                  <span className="font-mono" dir="ltr">
+                    {user.user_name}
+                  </span>
+                </span>
+              )}
 
               <span
                 className={cn(
@@ -150,40 +175,17 @@ export const columns: ColumnDef<BackendUser>[] = [
               </span>
             </div>
 
-            {/* Multi-Department Membership Chips matching Figma (39:5170) */}
+            {/* Multi-Department Membership Chips with inline toggle */}
             <div className="flex items-center flex-wrap gap-2 pt-0.5">
               {departments.length > 0 ? (
-                departments.map((dept, index) => {
-                  const isMembershipActive = isActive && dept.is_active && dept.user_is_active;
-                  return (
-                    <span
-                      key={dept.id}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors",
-                        isMembershipActive
-                          ? index === 0
-                            ? "bg-[#f2f2f7] dark:bg-[#2a2a30] text-[#020066] dark:text-white"
-                            : "bg-[#f7f7fa] dark:bg-muted/40 text-[#4b4d68] dark:text-white/90"
-                          : "bg-muted/50 text-muted-foreground"
-                      )}
-                    >
-                      <Building2
-                        className={cn(
-                          "size-3.5 shrink-0",
-                          isMembershipActive
-                            ? index === 0
-                              ? "text-[#020066] dark:text-[#f2be1a]"
-                              : "text-[#cd9933] dark:text-[#f5c62c]"
-                            : "text-muted-foreground/70"
-                        )}
-                      />
-                      <span>{dept.name}</span>
-                      {(!dept.is_active || !dept.user_is_active) && (
-                        <span className="text-[10px] opacity-80">(موقوف بالقسم)</span>
-                      )}
-                    </span>
-                  );
-                })
+                departments.map((dept, index) => (
+                  <DepartmentMembershipChip
+                    key={dept.id}
+                    user={user}
+                    department={dept}
+                    isPrimaryChip={index === 0}
+                  />
+                ))
               ) : (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#f8f7f3] dark:bg-muted/30 text-muted-foreground">
                   <Building2 className="size-3.5 shrink-0 text-muted-foreground/70" />

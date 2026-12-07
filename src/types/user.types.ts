@@ -63,6 +63,7 @@ export interface BackendUser {
 export interface CreateUserRequest {
   name: string;
   phone: string;
+  user_name?: string | null;
   email?: string | null;
   department_ids?: number[];
   role_ids?: number[];
@@ -73,11 +74,18 @@ export interface CreateUserRequest {
 export interface UpdateUserRequest {
   name?: string;
   phone?: string;
+  user_name?: string | null;
   email?: string | null;
   department_ids?: number[];
   role_ids?: number[];
   image?: File | null;
   remove_image?: boolean;
+}
+
+export interface UpdateUserDepartmentStatusRequest {
+  user_id: number;
+  department_id: number;
+  active: boolean;
 }
 
 export interface UserStats {
