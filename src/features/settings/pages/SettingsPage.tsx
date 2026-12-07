@@ -1,183 +1,175 @@
-import { useAuth } from "@/hooks/useAuth";
-import { UserAvatar } from "@/components/common/UserAvatar";
-import { useTheme } from "@/components/theme/theme-context";
-import { PERMISSION_LABELS, type Action } from "@/constants/permissions";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, User, Sun, Moon, Laptop, Shield, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Check, ChevronLeft, Loader2, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ACTIONS } from "@/constants/permissions";
+import { ROUTES } from "@/constants/routes";
+import { usePermission } from "@/hooks/usePermission";
+import ErrorState from "@/app/pages/ErrorState";
+import type { SystemSettings, UpdateSystemSettingsPayload } from "@/types";
+import { useSettings } from "../hooks/useSettings";
+import { useUpdateSettings } from "../hooks/useUpdateSettings";
+import { OrganizationSettingsCard } from "../components/OrganizationSettingsCard";
+import { AppearanceLanguageCard } from "../components/AppearanceLanguageCard";
+import { SecuritySettingsCard } from "../components/SecuritySettingsCard";
+import { BackupSettingsCard } from "../components/BackupSettingsCard";
+
+const DEFAULT_SETTINGS: SystemSettings = {
+  password_min_length: 8,
+  login_max_attempts: 5,
+  login_lockout_minutes: 15,
+};
 
 export function SettingsPage() {
-  const { user } = useAuth();
-  const { theme, setTheme } = useTheme();
-  const userPermissions = Array.isArray(user?.permissions) ? user.permissions : [];
+  const canUpdateSettings = usePermission(ACTIONS.SETTINGS_UPDATE);
+  const { data, isPending, isError, refetch } = useSettings();
+  const { mutate: updateSettings, isPending: isSaving } = useUpdateSettings();
+  const [draft, setDraft] = useState<Partial<SystemSettings>>({});
 
-  return (
-    <div className="space-y-6 sm:space-y-8" dir="rtl">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-          الإعدادات
-        </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-          إعدادات الحساب الشخصي، المظهر، وتفضيلات النظام
+  if (isError) {
+    return <ErrorState onRetry={() => refetch()} />;
+  }
+
+  if (isPending) {
+    return (
+      <div className="flex flex-col h-[340px] items-center justify-center space-y-4">
+        <Loader2 className="animate-spin text-primary" size={32} />
+        <p className="text-muted-foreground animate-pulse text-sm">
+          جاري جلب إعدادات النظام...
         </p>
       </div>
+    );
+  }
 
-      {/* 1. Account Info */}
-      <Card className="border-border rounded-2xl shadow-xs">
-        <CardHeader className="p-6 pb-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <div className="size-9 rounded-xl bg-secondary text-primary flex items-center justify-center">
-              <User className="size-5" />
-            </div>
-            <div>
-              <CardTitle className="text-base font-bold">معلومات الحساب</CardTitle>
-              <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                البيانات الأساسية والدور الوظيفي المعتمد في المنظومة
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-secondary/40 rounded-xl border border-border">
-            <div className="flex items-center gap-3.5">
-              <UserAvatar
-                src={user?.image}
-                name={user?.name}
-                showStatusDot
-                className="size-13"
-                fallbackClassName="font-black text-base"
-              />
-              <div>
-                <p className="text-sm font-extrabold text-foreground">
-                  {user?.name || "موظف النظام"}
-                </p>
-                <p className="text-xs text-muted-foreground font-medium">
-                  {user?.phone ? `الهاتف: ${user.phone}` : ""} {user?.email ? `• البريد: ${user.email}` : ""}
-                </p>
-                <p className="text-xs text-[#8f6b24] dark:text-[#f5c62c] font-bold mt-0.5">
-                  الدور: {user?.roleLabel || "بدون دور وظيفي"} • الأقسام:{" "}
-                  {user?.department || "بدون قسم"}
-                </p>
-              </div>
-            </div>
+  const serverSettings: SystemSettings = data?.data ?? DEFAULT_SETTINGS;
+  const currentValues: SystemSettings = {
+    password_min_length:
+      draft.password_min_length ?? serverSettings.password_min_length,
+    login_max_attempts:
+      draft.login_max_attempts ?? serverSettings.login_max_attempts,
+    login_lockout_minutes:
+      draft.login_lockout_minutes ?? serverSettings.login_lockout_minutes,
+  };
 
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 self-start sm:self-auto">
-              <CheckCircle2 className="size-4" />
-              <span>حساب نشط ومفعل</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+  const changedPayload: UpdateSystemSettingsPayload = {};
+  if (currentValues.password_min_length !== serverSettings.password_min_length) {
+    changedPayload.password_min_length = currentValues.password_min_length;
+  }
+  if (currentValues.login_max_attempts !== serverSettings.login_max_attempts) {
+    changedPayload.login_max_attempts = currentValues.login_max_attempts;
+  }
+  if (
+    currentValues.login_lockout_minutes !== serverSettings.login_lockout_minutes
+  ) {
+    changedPayload.login_lockout_minutes = currentValues.login_lockout_minutes;
+  }
 
-      {/* 2. Theme & Appearance */}
-      <Card className="border-border rounded-2xl shadow-xs">
-        <CardHeader className="p-6 pb-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <div className="size-9 rounded-xl bg-secondary text-primary flex items-center justify-center">
-              <Sun className="size-5" />
-            </div>
-            <div>
-              <CardTitle className="text-base font-bold">مظهر النظام (Theme Mode)</CardTitle>
-              <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                اختر المظهر المفضل للواجهة (الوضع الفاتح، الوضع الداكن، أو حسب إعدادات الجهاز)
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Button
-              variant={theme === "light" ? "default" : "outline"}
-              onClick={() => setTheme("light")}
-              className={`h-14 rounded-xl justify-start px-4 gap-3 font-bold text-xs cursor-pointer border-border ${
-                theme === "light" ? "shadow-xs" : ""
-              }`}
+  const hasChanges = Object.keys(changedPayload).length > 0;
+
+  const handleFieldChange = <K extends keyof SystemSettings>(
+    key: K,
+    value: SystemSettings[K]
+  ) => {
+    setDraft((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleReset = () => {
+    setDraft({});
+  };
+
+  const handleSave = () => {
+    if (!hasChanges) {
+      toast.info("لا توجد تغييرات جديدة للحفظ");
+      return;
+    }
+
+    updateSettings(changedPayload, {
+      onSuccess: (res) => {
+        setDraft({});
+        toast.success(res.message || "تم تحديث إعدادات النظام بنجاح");
+      },
+      onError: (err: Error) => {
+        toast.error(err.message || "تعذر حفظ إعدادات النظام");
+      },
+    });
+  };
+
+  return (
+    <div className="space-y-6 max-w-6xl mx-auto pb-8" dir="rtl">
+      {/* Page Header matching Figma (299:12788) */}
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-1">
+        <div className="space-y-1.5 text-right">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+            <Link
+              to={ROUTES.DASHBOARD.ROOT}
+              className="hover:text-primary transition-colors"
             >
-              <Sun className="size-5 text-amber-500" />
-              <div className="text-right">
-                <p>الوضع الفاتح (Light)</p>
-                <p className="text-[10px] opacity-80 font-normal">ألوان كلاسيكية ناصعة</p>
-              </div>
+              الإدارة
+            </Link>
+            <ChevronLeft className="size-3 text-muted-foreground/60" />
+            <span className="text-[#8f6b24] dark:text-[#e6cc99]">الإعدادات</span>
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
+            الإعدادات
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            تحكّم كامل في المؤسسة واللغة والمظهر والتخزين والأمان
+          </p>
+        </div>
+
+        {canUpdateSettings && (
+          <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-auto">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!hasChanges || isSaving}
+              onClick={handleReset}
+              className="h-11 px-4 rounded-2xl border-border bg-card font-bold text-xs sm:text-sm gap-2 cursor-pointer"
+            >
+              <RotateCcw className="size-4" />
+              <span>إلغاء التغييرات</span>
             </Button>
 
             <Button
-              variant={theme === "dark" ? "default" : "outline"}
-              onClick={() => setTheme("dark")}
-              className={`h-14 rounded-xl justify-start px-4 gap-3 font-bold text-xs cursor-pointer border-border ${
-                theme === "dark" ? "shadow-xs" : ""
-              }`}
+              type="button"
+              disabled={!hasChanges || isSaving}
+              onClick={handleSave}
+              className="h-11 px-5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm shadow-xs gap-2 cursor-pointer"
             >
-              <Moon
-                className={`size-5 ${
-                  theme === "dark" ? "text-primary-foreground" : "text-[#f2be1a]"
-                }`}
-              />
-              <div className="text-right">
-                <p>الوضع الداكن (Dark)</p>
-                <p className="text-[10px] opacity-80 font-normal">مريح للعينين ليلاً</p>
-              </div>
-            </Button>
-
-            <Button
-              variant={theme === "system" ? "default" : "outline"}
-              onClick={() => setTheme("system")}
-              className={`h-14 rounded-xl justify-start px-4 gap-3 font-bold text-xs cursor-pointer border-border ${
-                theme === "system" ? "shadow-xs" : ""
-              }`}
-            >
-              <Laptop
-                className={`size-5 ${
-                  theme === "system" ? "text-primary-foreground" : "text-muted-foreground"
-                }`}
-              />
-              <div className="text-right">
-                <p>تلقائي (System)</p>
-                <p className="text-[10px] opacity-80 font-normal">حسب تفضيل نظام التشغيل</p>
-              </div>
+              {isSaving ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>جاري الحفظ...</span>
+                </>
+              ) : (
+                <>
+                  <Check className="size-4" />
+                  <span>حفظ التغييرات</span>
+                </>
+              )}
             </Button>
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </div>
 
-      {/* 3. Granted Permissions Overview */}
-      <Card className="border-border rounded-2xl shadow-xs">
-        <CardHeader className="p-6 pb-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <div className="size-9 rounded-xl bg-secondary text-primary flex items-center justify-center">
-              <Shield className="size-5" />
-            </div>
-            <div>
-              <CardTitle className="text-base font-bold">صلاحيات الوصول الممنوحة</CardTitle>
-              <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                الصلاحيات الحقيقية المفعلة لحسابك في المنظومة
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="p-6">
-          {user?.isSuperAdmin ? (
-            <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/20 text-xs font-bold text-primary">
-              حساب مدير النظام الأعلى (Super Admin) — جميع صلاحيات النظام ممنوحة.
-            </div>
-          ) : userPermissions.length > 0 ? (
-            <div className="flex flex-wrap gap-2.5">
-              {userPermissions.map((perm) => (
-                <div
-                  key={perm}
-                  className="px-3.5 py-2 rounded-xl bg-secondary/40 border border-border flex items-center gap-2 text-xs font-bold text-foreground"
-                >
-                  <ShieldCheck className="size-4 text-primary shrink-0" />
-                  <span>{PERMISSION_LABELS[perm as Action] ?? perm}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground font-medium">
-              لا توجد صلاحيات مفعلة لحسابك حالياً.
-            </p>
-          )}
-        </CardContent>
-      </Card>
+      {/* Card 1: Organization Info (Figma 299:12801) */}
+      <OrganizationSettingsCard disabled={!canUpdateSettings || isSaving} />
+
+      {/* Card 2: System Language & Appearance Theme (Figma 299:12835) */}
+      <AppearanceLanguageCard />
+
+      {/* Card 3: Security & Attachments Toggle (Figma 299:12917 — real backend settings) */}
+      <SecuritySettingsCard
+        values={currentValues}
+        onChange={handleFieldChange}
+        canUpdate={canUpdateSettings}
+        isSaving={isSaving}
+      />
+
+      {/* Card 4: Backup (Figma 299:12987) */}
+      <BackupSettingsCard />
     </div>
   );
 }

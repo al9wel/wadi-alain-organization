@@ -139,8 +139,13 @@ export const router = createBrowserRouter([
             element: <EditProfilePage />,
           },
           {
-            path: ROUTES.DASHBOARD.SETTINGS.split("/").pop(),
-            element: <SettingsPage />,
+            element: <ProtectedRoute requiredPermissions={[ACTIONS.SETTINGS_VIEW]} />,
+            children: [
+              {
+                path: ROUTES.DASHBOARD.SETTINGS.split("/").pop(),
+                element: <SettingsPage />,
+              },
+            ],
           },
           {
             path: "*",
