@@ -34,6 +34,10 @@ export const ACTIONS = {
   ROLES_UPDATE: "roles.update",
   ROLES_DELETE: "roles.delete",
   USERS_ASSIGN_ROLES: "users.assign-roles",
+
+  // Settings
+  SETTINGS_VIEW: "settings.view",
+  SETTINGS_UPDATE: "settings.update",
 } as const;
 
 export type Action = (typeof ACTIONS)[keyof typeof ACTIONS];
@@ -62,4 +66,6 @@ export const PERMISSION_LABELS: Record<Action, string> = {
   [ACTIONS.ROLES_UPDATE]: "تعديل دور أو قالب صلاحيات",
   [ACTIONS.ROLES_DELETE]: "حذف دور أو قالب صلاحيات",
   [ACTIONS.USERS_ASSIGN_ROLES]: "إسناد وتعديل صلاحيات المستخدمين",
+  [ACTIONS.SETTINGS_VIEW]: "عرض الإعدادات",
+  [ACTIONS.SETTINGS_UPDATE]: "تعديل الإعدادات",
 } as const;

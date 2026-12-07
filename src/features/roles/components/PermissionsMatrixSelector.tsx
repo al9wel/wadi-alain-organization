@@ -3,6 +3,7 @@ import {
   Building,
   History,
   Paperclip,
+  Settings,
   Shield,
   ShieldCheck,
   Users,
@@ -19,6 +20,7 @@ const GROUP_ICONS: Record<string, LucideIcon> = {
   departments: Building,
   activity_logs: History,
   roles: ShieldCheck,
+  settings: Settings,
 };
 
 interface PermissionsMatrixSelectorProps {

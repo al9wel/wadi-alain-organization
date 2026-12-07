@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
   User as UserIcon,
+  AtSign,
   Phone,
   Mail,
   Building2,
@@ -33,8 +34,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ACTIONS } from "@/constants/permissions";
+import { SYSTEM_ROLES } from "@/constants/roles";
+import { useAuth } from "@/hooks/useAuth";
+import { usePermission } from "@/hooks/usePermission";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { useDepartments } from "@/features/departments/hooks/useDepartments";
+import { useUpdateUserDepartmentStatus } from "../../hooks/users/useUpdateUserDepartmentStatus";
 import type { BackendUser } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -44,8 +50,17 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const userSchema = z.object({
   name: z
     .string()
-    .min(1, "اسم المستخدم مطلوب")
-    .max(255, "اسم المستخدم يجب ألا يتجاوز 255 حرفاً"),
+    .min(1, "الاسم الكامل مطلوب")
+    .max(255, "الاسم الكامل يجب ألا يتجاوز 255 حرفاً"),
+  user_name: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || (value.length >= 3 && value.length <= 100),
+      "اسم المستخدم يجب أن يكون بين 3 و 100 حرف"
+    )
+    .optional()
+    .or(z.literal("")),
   phone: z
     .string()
     .min(1, "رقم الهاتف مطلوب")
@@ -64,7 +79,7 @@ type UserFormValues = z.infer<typeof userSchema>;
 
 interface UserFormProps {
   initialData?: BackendUser | null;
-  onSubmit: (data: FormData) => void;
+  onSubmit: (data: FormData, inactiveNewDepartmentIds?: number[]) => void;
   onNextStep?: (data: FormData, userName: string) => void;
   onCancel: () => void;
   isLoading?: boolean;
@@ -77,6 +92,11 @@ export const UserForm = ({
   onCancel,
   isLoading = false,
 }: UserFormProps) => {
+  const { user: currentUser } = useAuth();
+  const canActivate = usePermission(ACTIONS.USERS_ACTIVATE);
+  const canDeactivate = usePermission(ACTIONS.USERS_DEACTIVATE);
+  const { mutate: updateDeptStatus } = useUpdateUserDepartmentStatus();
+
   const { data: departmentsData, isLoading: isLoadingDepts } = useDepartments();
   const allDepartments = departmentsData?.data ?? [];
   const activeDepartments = allDepartments.filter((d) => d.is_active);
@@ -84,15 +104,30 @@ export const UserForm = ({
   const initialDeptIds = (initialData?.departments ?? []).map((d) => Number(d.id));
 
   const [selectedDeptIds, setSelectedDeptIds] = useState<number[]>(initialDeptIds);
+  const [deptStatusMap, setDeptStatusMap] = useState<Record<number, boolean>>(() => {
+    const map: Record<number, boolean> = {};
+    for (const dept of initialData?.departments ?? []) {
+      map[Number(dept.id)] = dept.user_is_active;
+    }
+    return map;
+  });
+  const [togglingDeptId, setTogglingDeptId] = useState<number | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(initialData?.image ?? null);
   const [removeImage, setRemoveImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const targetIsSuperAdmin = Boolean(
+    initialData?.roles?.some((role) => role.name === SYSTEM_ROLES.SUPER_ADMIN)
+  );
+  const isProtectedTarget = targetIsSuperAdmin && !currentUser?.isSuperAdmin;
+  const isSelf = initialData ? String(initialData.id) === String(currentUser?.id) : false;
+
   const form = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
     defaultValues: {
       name: initialData?.name ?? "",
+      user_name: initialData?.user_name ?? "",
       phone: initialData?.phone ?? "",
       email: initialData?.email ?? "",
       is_active: initialData?.is_active ?? true,
@@ -138,10 +173,49 @@ export const UserForm = ({
     const id = deptIdStr ? Number(deptIdStr) : Number(availableDepartments[0]?.id);
     if (!id || selectedDeptIds.includes(id)) return;
     setSelectedDeptIds((prev) => [...prev, id]);
+    setDeptStatusMap((prev) => ({ ...prev, [id]: true }));
   };
 
   const handleRemoveDepartment = (id: number) => {
     setSelectedDeptIds((prev) => prev.filter((item) => item !== id));
+  };
+
+  const handleToggleDepartmentStatus = (deptId: number, nextActive: boolean) => {
+    if (!initialData) return;
+
+    const isExistingDept = initialDeptIds.includes(deptId);
+    if (!isExistingDept) {
+      setDeptStatusMap((prev) => ({ ...prev, [deptId]: nextActive }));
+      return;
+    }
+
+    const previousActive = deptStatusMap[deptId] ?? true;
+    setDeptStatusMap((prev) => ({ ...prev, [deptId]: nextActive }));
+    setTogglingDeptId(deptId);
+    updateDeptStatus(
+      {
+        user_id: Number(initialData.id),
+        department_id: deptId,
+        active: nextActive,
+      },
+      {
+        onSuccess: (res) => {
+          toast.success(
+            res.message ||
+              (nextActive
+                ? "تم تفعيل عضوية المستخدم داخل القسم"
+                : "تم إيقاف عضوية المستخدم داخل القسم")
+          );
+        },
+        onError: (err: Error) => {
+          setDeptStatusMap((prev) => ({ ...prev, [deptId]: previousActive }));
+          toast.error(err.message || "تعذر تحديث حالة المستخدم داخل القسم");
+        },
+        onSettled: () => {
+          setTogglingDeptId(null);
+        },
+      }
+    );
   };
 
   const getDepartmentInfo = (id: number) => {
@@ -150,7 +224,7 @@ export const UserForm = ({
     return {
       name: fromAll?.name ?? fromUser?.name ?? `قسم #${id}`,
       isActive: fromAll?.is_active ?? fromUser?.is_active ?? true,
-      userIsActive: fromUser?.user_is_active ?? true,
+      userIsActive: deptStatusMap[id] ?? fromUser?.user_is_active ?? true,
     };
   };
 
@@ -159,7 +233,14 @@ export const UserForm = ({
     formData.append("name", values.name.trim());
     formData.append("phone", values.phone.trim());
 
+    const trimmedUserName = values.user_name?.trim() ?? "";
+
     if (initialData) {
+      // Preserve custom user_name so UpdateUserDTO does not overwrite it with phone
+      const resolvedUserName = trimmedUserName || initialData.user_name;
+      if (resolvedUserName) {
+        formData.append("user_name", resolvedUserName);
+      }
       formData.append("email", values.email ? values.email.trim() : "");
 
       const deptsChanged =
@@ -175,6 +256,9 @@ export const UserForm = ({
         formData.append("department_ids", JSON.stringify(selectedDeptIds));
       }
     } else {
+      if (trimmedUserName) {
+        formData.append("user_name", trimmedUserName);
+      }
       if (values.email) formData.append("email", values.email.trim());
       formData.append("department_ids", JSON.stringify(selectedDeptIds));
       formData.append("is_active", values.is_active ? "1" : "0");
@@ -192,7 +276,14 @@ export const UserForm = ({
   const handleFormSubmit = (values: UserFormValues) => {
     const formData = buildFormData(values);
     if (!formData) return;
-    onSubmit(formData);
+
+    const inactiveNewDeptIds = initialData
+      ? selectedDeptIds.filter(
+          (id) => !initialDeptIds.includes(id) && deptStatusMap[id] === false
+        )
+      : undefined;
+
+    onSubmit(formData, inactiveNewDeptIds);
   };
 
   const handleNextStepSubmit = (values: UserFormValues) => {
@@ -268,30 +359,61 @@ export const UserForm = ({
           </div>
         </div>
 
-        {/* Full Name */}
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem className="space-y-1 text-right">
-              <FormLabel className="text-xs font-bold text-foreground">
-                الاسم الكامل <span className="text-destructive">*</span>
-              </FormLabel>
-              <FormControl>
-                <div className="relative">
-                  <Input
-                    {...field}
-                    disabled={isLoading}
-                    placeholder="مثال: سالم الصويل"
-                    className="h-10 pl-4 pr-10 text-sm rounded-xl bg-card border-border"
-                  />
-                  <UserIcon className="size-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-                </div>
-              </FormControl>
-              <FormMessage className="text-xs text-destructive" />
-            </FormItem>
-          )}
-        />
+        {/* Full Name & Username */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem className="space-y-1 text-right">
+                <FormLabel className="text-xs font-bold text-foreground">
+                  الاسم الكامل <span className="text-destructive">*</span>
+                </FormLabel>
+                <FormControl>
+                  <div className="relative">
+                    <Input
+                      {...field}
+                      disabled={isLoading}
+                      placeholder="مثال: سالم الصويل"
+                      className="h-10 pl-4 pr-10 text-sm rounded-xl bg-card border-border"
+                    />
+                    <UserIcon className="size-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  </div>
+                </FormControl>
+                <FormMessage className="text-xs text-destructive" />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="user_name"
+            render={({ field }) => (
+              <FormItem className="space-y-1 text-right">
+                <FormLabel className="text-xs font-bold text-foreground">
+                  اسم المستخدم (اختياري)
+                </FormLabel>
+                <FormControl>
+                  <div className="relative">
+                    <Input
+                      {...field}
+                      disabled={isLoading}
+                      placeholder={
+                        initialData
+                          ? "اسم المستخدم لتسجيل الدخول"
+                          : "يُستخدم رقم الهاتف تلقائياً إن تُرك فارغاً"
+                      }
+                      dir="ltr"
+                      className="h-10 pl-4 pr-10 text-sm rounded-xl bg-card border-border text-right"
+                    />
+                    <AtSign className="size-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  </div>
+                </FormControl>
+                <FormMessage className="text-xs text-destructive" />
+              </FormItem>
+            )}
+          />
+        </div>
 
         {/* Email & Phone */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -327,7 +449,7 @@ export const UserForm = ({
             render={({ field }) => (
               <FormItem className="space-y-1 text-right">
                 <FormLabel className="text-xs font-bold text-foreground">
-                  رقم الهاتف (اسم المستخدم) <span className="text-destructive">*</span>
+                  رقم الهاتف <span className="text-destructive">*</span>
                 </FormLabel>
                 <FormControl>
                   <div className="relative">
@@ -407,13 +529,29 @@ export const UserForm = ({
               {selectedDeptIds.map((deptId) => {
                 const info = getDepartmentInfo(deptId);
                 const isMembershipActive = info.isActive && info.userIsActive;
+                const canToggleRow =
+                  Boolean(initialData) &&
+                  info.isActive &&
+                  !isSelf &&
+                  !isProtectedTarget &&
+                  (info.userIsActive ? canDeactivate : canActivate);
+
+                const isTogglingRow = togglingDeptId === deptId;
+
                 return (
                   <div
                     key={deptId}
-                    className="rounded-xl border border-border bg-[#f8f7f2] dark:bg-muted/25 px-3 py-2 flex items-center justify-between gap-2"
+                    className={cn(
+                      "rounded-xl border border-border bg-[#f8f7f2] dark:bg-muted/25 px-3 py-2 flex items-center justify-between gap-2 transition-opacity",
+                      isTogglingRow && "opacity-75"
+                    )}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <Building2 className="size-4 text-primary shrink-0" />
+                      {isTogglingRow ? (
+                        <Loader2 className="size-4 text-primary animate-spin shrink-0" />
+                      ) : (
+                        <Building2 className="size-4 text-primary shrink-0" />
+                      )}
                       <span className="text-xs font-bold text-foreground truncate">
                         {info.name}
                       </span>
@@ -423,22 +561,43 @@ export const UserForm = ({
                       <span
                         className={cn(
                           "px-2 py-0.5 rounded-full text-[10px] font-bold",
-                          isMembershipActive
-                            ? "bg-[#e8f5ee] dark:bg-emerald-950/40 text-[#1b7a4b] dark:text-emerald-400"
-                            : "bg-[#fcebea] dark:bg-red-950/40 text-[#c23b2b] dark:text-red-400"
+                          isTogglingRow
+                            ? "bg-secondary text-primary"
+                            : isMembershipActive
+                              ? "bg-[#e8f5ee] dark:bg-emerald-950/40 text-[#1b7a4b] dark:text-emerald-400"
+                              : "bg-[#fcebea] dark:bg-red-950/40 text-[#c23b2b] dark:text-red-400"
                         )}
                       >
-                        {!info.isActive
-                          ? "القسم موقوف"
-                          : info.userIsActive
-                            ? "عضوية نشطة"
-                            : "موقوف بالقسم"}
+                        {isTogglingRow
+                          ? "جاري التحديث..."
+                          : !info.isActive
+                            ? "القسم موقوف"
+                            : info.userIsActive
+                              ? "عضوية نشطة"
+                              : "موقوف بالقسم"}
                       </span>
+
+                      {canToggleRow && (
+                        <Switch
+                          checked={info.userIsActive}
+                          disabled={isLoading || togglingDeptId === deptId}
+                          onCheckedChange={(checked) =>
+                            handleToggleDepartmentStatus(deptId, checked)
+                          }
+                          aria-label={
+                            info.userIsActive
+                              ? `إيقاف عضوية المستخدم في ${info.name}`
+                              : `تفعيل عضوية المستخدم في ${info.name}`
+                          }
+                          className="scale-90 cursor-pointer"
+                        />
+                      )}
 
                       <button
                         type="button"
-                        disabled={isLoading}
+                        disabled={isLoading || togglingDeptId === deptId}
                         onClick={() => handleRemoveDepartment(deptId)}
+                        title="إزالة القسم"
                         className="size-8 rounded-lg bg-[#faebe9] hover:bg-[#f5d5d1] dark:bg-red-950/40 text-[#8c2a22] dark:text-red-400 flex items-center justify-center cursor-pointer"
                       >
                         <Trash2 className="size-3.5" />

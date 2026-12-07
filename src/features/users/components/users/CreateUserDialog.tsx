@@ -353,11 +353,15 @@ export const CreateUserDialog = () => {
           <div className="space-y-4 pt-2">
             <div className="bg-muted/30 border border-border/80 rounded-2xl p-3.5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">
-                  اسم المستخدم / الهاتف:
-                </span>
+                <span className="text-muted-foreground">اسم المستخدم:</span>
                 <span className="font-bold text-foreground font-mono" dir="ltr">
-                  {createdResult?.user.phone || createdResult?.user.user_name}
+                  {createdResult?.user.user_name || createdResult?.user.phone}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">رقم الهاتف:</span>
+                <span className="font-bold text-foreground font-mono" dir="ltr">
+                  {createdResult?.user.phone}
                 </span>
               </div>
               {createdResult?.user.roles && createdResult.user.roles.length > 0 && (

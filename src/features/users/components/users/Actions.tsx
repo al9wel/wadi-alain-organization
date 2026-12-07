@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   ArrowLeft,
+  AtSign,
   Building,
   Calendar,
   Clock,
@@ -266,8 +267,18 @@ export const Actions = ({ user }: { user: BackendUser }) => {
             <div className="grid grid-cols-1 gap-2.5 text-xs">
               <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/60">
                 <span className="text-muted-foreground flex items-center gap-1.5">
+                  <AtSign className="size-3.5" />
+                  اسم المستخدم
+                </span>
+                <span className="font-bold text-foreground font-mono" dir="ltr">
+                  {user.user_name || "—"}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/60">
+                <span className="text-muted-foreground flex items-center gap-1.5">
                   <Phone className="size-3.5" />
-                  رقم الهاتف (اسم الدخول)
+                  رقم الهاتف
                 </span>
                 <span className="font-bold text-foreground font-mono" dir="ltr">
                   {phoneDisplay}

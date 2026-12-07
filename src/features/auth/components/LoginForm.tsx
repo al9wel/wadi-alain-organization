@@ -48,11 +48,7 @@ export function LoginForm({ onForgotPassword }: LoginFormProps) {
         if (response.data.must_change_password) {
           setPendingPasswordChange(response.data.token, response.data.user);
           toast.info(response.message || "يرجى تغيير كلمة المرور للمتابعة");
-          if (onForgotPassword) {
-            onForgotPassword();
-          } else {
-            navigate(ROUTES.PUBLIC.CHANGE_PASSWORD);
-          }
+          navigate(ROUTES.PUBLIC.CHANGE_PASSWORD);
           return;
         }
 
@@ -89,14 +85,14 @@ export function LoginForm({ onForgotPassword }: LoginFormProps) {
             render={({ field }) => (
               <FormItem className="space-y-1.5 text-right">
                 <FormLabel className="text-xs font-bold text-foreground">
-                  اسم المستخدم أو رقم الهاتف
+                  اسم المستخدم أو البريد الإلكتروني
                 </FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Input
                       {...field}
                       disabled={loginMutation.isPending}
-                      placeholder="أدخل اسم المستخدم أو رقم الهاتف"
+                      placeholder="أدخل اسم المستخدم أو البريد الإلكتروني"
                       className="h-12 pl-4 pr-11 bg-card border-border rounded-xl text-sm focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary transition-all"
                     />
                     <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">

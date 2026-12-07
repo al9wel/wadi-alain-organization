@@ -5,6 +5,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
+import { ForgotPasswordPage } from "@/features/auth/pages/ForgotPasswordPage";
 import { ChangePasswordPage } from "@/features/auth/pages/ChangePasswordPage";
 import { PasswordChangedPage } from "@/features/auth/pages/PasswordChangedPage";
 import { MainPage } from "@/features/main/pages/MainPage";
@@ -15,6 +16,7 @@ import { UsersPage } from "@/features/users/pages/users/UsersPage";
 import { AttachmentsPage } from "@/features/users/pages/attachment/AttachmentsPage";
 import { ActivityLogsPage } from "@/features/activity-logs/pages/ActivityLogsPage";
 import { ProfilePage } from "@/features/profile/pages/ProfilePage";
+import { EditProfilePage } from "@/features/profile/pages/EditProfilePage";
 import { SettingsPage } from "@/features/settings/pages/SettingsPage";
 import { Unauthorized } from "@/app/pages/Unauthorized";
 import { ErrorState } from "@/app/pages/ErrorState";
@@ -34,13 +36,17 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // Auth Routes (/auth, /auth/change-password, /auth/password-changed)
+  // Auth Routes (/auth, /auth/forgot-password, /auth/change-password, /auth/password-changed)
   {
     element: <PublicRoute />,
     children: [
       {
         path: ROUTES.PUBLIC.AUTH,
         element: <LoginPage />,
+      },
+      {
+        path: ROUTES.PUBLIC.FORGOT_PASSWORD,
+        element: <ForgotPasswordPage />,
       },
       {
         path: ROUTES.PUBLIC.CHANGE_PASSWORD,
@@ -127,6 +133,10 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.DASHBOARD.PROFILE.split("/").pop(),
             element: <ProfilePage />,
+          },
+          {
+            path: "profile/edit",
+            element: <EditProfilePage />,
           },
           {
             path: ROUTES.DASHBOARD.SETTINGS.split("/").pop(),

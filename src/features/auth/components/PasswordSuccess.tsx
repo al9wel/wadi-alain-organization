@@ -10,7 +10,7 @@ interface PasswordSuccessProps {
 
 export function PasswordSuccess({ onBackToLogin }: PasswordSuccessProps) {
   const navigate = useNavigate();
-  const { clearPendingPasswordChange } = useAuth();
+  const { isAuthenticated, clearPendingPasswordChange } = useAuth();
 
   const handleGoToDashboard = () => {
     navigate(ROUTES.DASHBOARD.ROOT, { replace: true });
@@ -21,7 +21,7 @@ export function PasswordSuccess({ onBackToLogin }: PasswordSuccessProps) {
       onBackToLogin();
     } else {
       clearPendingPasswordChange();
-      navigate(ROUTES.PUBLIC.AUTH);
+      navigate(ROUTES.PUBLIC.AUTH, { replace: true });
     }
   };
 
@@ -38,28 +38,40 @@ export function PasswordSuccess({ onBackToLogin }: PasswordSuccessProps) {
         </h1>
 
         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto">
-          أصبح حسابك محمياً بكلمة المرور الجديدة. يمكنك الآن الدخول إلى لوحة التحكم.
+          {isAuthenticated
+            ? "أصبح حسابك محمياً بكلمة المرور الجديدة. يمكنك الآن الدخول إلى لوحة التحكم."
+            : "أصبح حسابك محمياً بكلمة المرور الجديدة. يمكنك الآن تسجيل الدخول باستخدامها."}
         </p>
       </div>
 
-      {/* Button: View Dashboard */}
-      <Button
-        type="button"
-        onClick={handleGoToDashboard}
-        className="w-full h-12 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-base transition-all shadow-sm active:scale-[0.99] cursor-pointer"
-      >
-        عرض لوحة التحكم
-      </Button>
+      {isAuthenticated ? (
+        <>
+          <Button
+            type="button"
+            onClick={handleGoToDashboard}
+            className="w-full h-12 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-base transition-all shadow-sm active:scale-[0.99] cursor-pointer"
+          >
+            عرض لوحة التحكم
+          </Button>
 
-      {/* Return to Login */}
-      <button
-        type="button"
-        onClick={handleBack}
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-primary hover:underline cursor-pointer transition-colors"
-      >
-        <ArrowRight className="size-3.5" />
-        <span>العودة لشاشة الدخول</span>
-      </button>
+          <button
+            type="button"
+            onClick={handleBack}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-primary hover:underline cursor-pointer transition-colors"
+          >
+            <ArrowRight className="size-3.5" />
+            <span>العودة لشاشة الدخول</span>
+          </button>
+        </>
+      ) : (
+        <Button
+          type="button"
+          onClick={handleBack}
+          className="w-full h-12 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-base transition-all shadow-sm active:scale-[0.99] cursor-pointer"
+        >
+          تسجيل الدخول الآن
+        </Button>
+      )}
     </div>
   );
 }

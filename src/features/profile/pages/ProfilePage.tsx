@@ -1,16 +1,17 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  AtSign,
   Building2,
   Calendar,
   Camera,
   CheckCircle2,
   ChevronLeft,
   Clock,
+  KeyRound,
   Loader2,
   Mail,
   Phone,
-  SquarePen,
+  // SquarePen,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
@@ -20,7 +21,6 @@ import { Button } from "@/components/ui/button";
 import ErrorState from "@/app/pages/ErrorState";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { useProfile } from "../hooks/useProfile";
-import { EditProfileDialog } from "../components/EditProfileDialog";
 import { cn } from "@/lib/utils";
 
 function getDottedInitials(name?: string): string {
@@ -31,7 +31,6 @@ function getDottedInitials(name?: string): string {
 }
 
 export const ProfilePage = () => {
-  const [isEditOpen, setIsEditOpen] = useState(false);
   const { user: sessionUser } = useAuth();
   const canEditProfile = usePermission(ACTIONS.USERS_UPDATE);
   const { data, isPending, isError, refetch } = useProfile();
@@ -87,16 +86,24 @@ export const ProfilePage = () => {
           </p>
         </div>
 
-        {canEditProfile && (
-          <Button
-            type="button"
-            onClick={() => setIsEditOpen(true)}
-            className="h-11 px-5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-auto"
-          >
-            <SquarePen className="size-4" />
-            <span>تعديل الملف الشخصي</span>
-          </Button>
-        )}
+        <Button
+          asChild
+          className="h-11 px-5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-auto"
+        >
+          <Link to={ROUTES.DASHBOARD.PROFILE_EDIT}>
+            {canEditProfile ? (
+              <>
+                {/* <SquarePen className="size-4" /> */}
+                <span>تعديل الملف الشخصي</span>
+              </>
+            ) : (
+              <>
+                <KeyRound className="size-4" />
+                <span>تغيير كلمة المرور</span>
+              </>
+            )}
+          </Link>
+        </Button>
       </div>
 
       {/* Figma Identity Card */}
@@ -121,15 +128,14 @@ export const ProfilePage = () => {
               fallbackClassName="text-2xl sm:text-3xl font-extrabold text-[#cd9933] dark:text-[#f2be1a]"
             />
             {canEditProfile && (
-              <button
-                type="button"
-                onClick={() => setIsEditOpen(true)}
+              <Link
+                to={ROUTES.DASHBOARD.PROFILE_EDIT}
                 title="تغيير الصورة الشخصية"
                 aria-label="تغيير الصورة الشخصية"
                 className="absolute bottom-1 left-0 size-8 rounded-full bg-[#cd9933] hover:bg-[#b88628] border-2 border-card flex items-center justify-center text-white shadow-xs transition-colors cursor-pointer"
               >
                 <Camera className="size-4" />
-              </button>
+              </Link>
             )}
           </div>
 
@@ -183,8 +189,17 @@ export const ProfilePage = () => {
               </div>
             </div>
 
-            {/* Contact Chips (Phone & Email) matching Figma */}
+            {/* Contact Chips (Username, Phone & Email) matching Figma */}
             <div className="flex flex-wrap items-center gap-2.5">
+              {profile.user_name && (
+                <div className="inline-flex items-center gap-2 rounded-full bg-surface-alt border border-border px-3.5 py-2 text-xs font-bold text-foreground">
+                  <AtSign className="size-3.5 text-[#cd9933] shrink-0" />
+                  <span className="font-mono" dir="ltr">
+                    {profile.user_name}
+                  </span>
+                </div>
+              )}
+
               {profile.email && (
                 <div className="inline-flex items-center gap-2 rounded-full bg-surface-alt border border-border px-3.5 py-2 text-xs font-bold text-foreground">
                   <Mail className="size-3.5 text-[#cd9933] shrink-0" />
@@ -209,10 +224,10 @@ export const ProfilePage = () => {
               <span className="font-bold text-foreground">
                 {profile.created_at
                   ? new Date(profile.created_at).toLocaleDateString("ar-YE", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })
                   : "—"}
               </span>
             </div>
@@ -223,12 +238,12 @@ export const ProfilePage = () => {
               <span className="font-bold text-foreground">
                 {profile.last_login_at
                   ? new Date(profile.last_login_at).toLocaleDateString("ar-YE", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
                   : "الجلسة الحالية"}
               </span>
             </div>
@@ -304,15 +319,6 @@ export const ProfilePage = () => {
           </div>
         )}
       </div>
-
-      {/* Edit Profile Dialog */}
-      {canEditProfile && (
-        <EditProfileDialog
-          profile={profile}
-          open={isEditOpen}
-          onOpenChange={setIsEditOpen}
-        />
-      )}
     </div>
   );
 };

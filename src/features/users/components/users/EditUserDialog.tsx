@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useUpdateUser } from "../../hooks/users/useUpdateUser";
+import { useUpdateUserDepartmentStatus } from "../../hooks/users/useUpdateUserDepartmentStatus";
 import { UserForm } from "./UserForm";
 import { normalizeUser, type BackendUser } from "@/types";
 
@@ -20,28 +21,47 @@ interface EditUserDialogProps {
 
 export const EditUserDialog = ({ user, open, onOpenChange }: EditUserDialogProps) => {
   const { user: sessionUser, token, setUser } = useAuth();
-  const { mutate: updateUser, isPending } = useUpdateUser();
+  const { mutateAsync: updateUserAsync, isPending: isUpdating } = useUpdateUser();
+  const { mutateAsync: updateDeptStatusAsync, isPending: isUpdatingDept } =
+    useUpdateUserDepartmentStatus();
 
-  const handleUpdate = (formData: FormData) => {
-    updateUser(
-      { id: user.id, data: formData },
-      {
-        onSuccess: (res) => {
-          toast.success(res.message || "تم تحديث بيانات المستخدم بنجاح");
-          if (res.data && String(res.data.id) === String(sessionUser?.id)) {
-            setUser(normalizeUser(res.data), token);
+  const isBusy = isUpdating || isUpdatingDept;
+
+  const handleUpdate = async (
+    formData: FormData,
+    inactiveNewDepartmentIds?: number[]
+  ) => {
+    try {
+      const res = await updateUserAsync({ id: user.id, data: formData });
+      let latestUser = res.data;
+
+      if (inactiveNewDepartmentIds && inactiveNewDepartmentIds.length > 0) {
+        for (const departmentId of inactiveNewDepartmentIds) {
+          const deptRes = await updateDeptStatusAsync({
+            user_id: Number(user.id),
+            department_id: departmentId,
+            active: false,
+          });
+          if (deptRes.data) {
+            latestUser = deptRes.data;
           }
-          onOpenChange(false);
-        },
-        onError: (err: Error) => {
-          toast.error(err.message || "تعذر تحديث بيانات المستخدم");
-        },
+        }
       }
-    );
+
+      toast.success(res.message || "تم تحديث بيانات المستخدم بنجاح");
+      if (latestUser && String(latestUser.id) === String(sessionUser?.id)) {
+        setUser(normalizeUser(latestUser), token);
+      }
+      onOpenChange(false);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "تعذر تحديث بيانات المستخدم";
+      toast.error(message);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
+    <Dialog open={open} onOpenChange={(next) => !isBusy && onOpenChange(next)}>
       <DialogContent
         className="sm:max-w-[660px] p-6 sm:p-7 rounded-3xl overflow-x-hidden max-h-[92vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         dir="rtl"
@@ -67,7 +87,7 @@ export const EditUserDialog = ({ user, open, onOpenChange }: EditUserDialogProps
           initialData={user}
           onSubmit={handleUpdate}
           onCancel={() => onOpenChange(false)}
-          isLoading={isPending}
+          isLoading={isBusy}
         />
       </DialogContent>
     </Dialog>
