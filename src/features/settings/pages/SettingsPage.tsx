@@ -54,7 +54,7 @@ export function SettingsPage() {
                 <p className="text-xs text-muted-foreground font-medium">
                   {user?.phone ? `الهاتف: ${user.phone}` : ""} {user?.email ? `• البريد: ${user.email}` : ""}
                 </p>
-                <p className="text-xs text-[#8f6b24] dark:text-[#e6cc99] font-bold mt-0.5">
+                <p className="text-xs text-[#8f6b24] dark:text-[#f5c62c] font-bold mt-0.5">
                   الدور: {user?.roleLabel || "بدون دور وظيفي"} • الأقسام:{" "}
                   {user?.department || "بدون قسم"}
                 </p>
@@ -107,7 +107,11 @@ export function SettingsPage() {
                 theme === "dark" ? "shadow-xs" : ""
               }`}
             >
-              <Moon className="size-5 text-indigo-400" />
+              <Moon
+                className={`size-5 ${
+                  theme === "dark" ? "text-primary-foreground" : "text-[#f2be1a]"
+                }`}
+              />
               <div className="text-right">
                 <p>الوضع الداكن (Dark)</p>
                 <p className="text-[10px] opacity-80 font-normal">مريح للعينين ليلاً</p>
@@ -121,7 +125,11 @@ export function SettingsPage() {
                 theme === "system" ? "shadow-xs" : ""
               }`}
             >
-              <Laptop className="size-5 text-muted-foreground" />
+              <Laptop
+                className={`size-5 ${
+                  theme === "system" ? "text-primary-foreground" : "text-muted-foreground"
+                }`}
+              />
               <div className="text-right">
                 <p>تلقائي (System)</p>
                 <p className="text-[10px] opacity-80 font-normal">حسب تفضيل نظام التشغيل</p>

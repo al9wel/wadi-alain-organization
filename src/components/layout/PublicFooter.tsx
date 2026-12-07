@@ -10,7 +10,7 @@ export function PublicFooter() {
           {/* Col 1: Brand & Bio */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="size-11 rounded-2xl bg-card border border-border flex items-center justify-center p-1.5 shadow-xs shrink-0">
+              <div className="size-11 rounded-2xl bg-card dark:bg-white border border-border dark:border-[#f2be1a]/30 flex items-center justify-center p-1.5 shadow-xs shrink-0">
                 <img
                   src={logoImg}
                   alt="شعار مؤسسة وادي العين"
@@ -21,7 +21,7 @@ export function PublicFooter() {
                 <span className="font-extrabold text-base text-foreground leading-tight">
                   مؤسسة وادي العين
                 </span>
-                <span className="font-bold text-xs text-[#8f6b24] dark:text-[#e6cc99] leading-tight">
+                <span className="font-bold text-xs text-[#8f6b24] dark:text-[#f5c62c] leading-tight">
                   للتنمية المجتمعية
                 </span>
               </div>

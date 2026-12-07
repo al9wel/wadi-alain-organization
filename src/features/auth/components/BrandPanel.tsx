@@ -9,7 +9,7 @@ interface BrandPanelProps {
 export function BrandPanel({ className = "" }: BrandPanelProps) {
   return (
     <div
-      className={`relative bg-[#020066] text-white overflow-hidden flex flex-col justify-between p-8 sm:p-12 lg:p-14 xl:p-16 select-none ${className}`}
+      className={`relative bg-[#020066] dark:bg-[#19191d] text-white overflow-hidden flex flex-col justify-between p-8 sm:p-12 lg:p-14 xl:p-16 select-none ${className}`}
       dir="ltr"
     >
       {/* Background Graphic Pattern & Left Gold Edge Line from Figma */}

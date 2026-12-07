@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
+import { GeometricGridBackground } from "../components/GeometricGridBackground";
 
 export function LandingPage() {
   const features = [
@@ -104,9 +105,11 @@ export function LandingPage() {
   ];
 
   return (
-    <div className="w-full bg-background text-foreground" dir="rtl">
+    <div className="relative w-full bg-background text-foreground overflow-x-clip" dir="rtl">
+      <GeometricGridBackground />
+
       {/* ── 1. HERO SECTION ── */}
-      <section className="relative border-b border-border py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-16 overflow-hidden">
+      <section className="relative z-10 border-b border-border py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-16 overflow-hidden">
         <div className="container mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
             {/* Right Column: Hero Pitch (7 cols) */}
@@ -235,7 +238,7 @@ export function LandingPage() {
       </section>
 
       {/* ── 2. FEATURES SECTION ── */}
-      <section id="features" className="py-20 lg:py-24 px-4 sm:px-6 lg:px-16 border-b border-border bg-card/40">
+      <section id="features" className="relative z-10 py-20 lg:py-24 px-4 sm:px-6 lg:px-16 border-b border-border bg-card/40">
         <div className="container mx-auto space-y-12">
           {/* Section Header */}
           <div className="text-center max-w-2xl mx-auto space-y-3">
@@ -279,8 +282,17 @@ export function LandingPage() {
       </section>
 
       {/* ── 3. ORGANIZATIONAL PILLARS (Replaces fake metric numbers) ── */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-16 bg-[#020066] text-white">
-        <div className="container mx-auto space-y-10">
+      <section className="relative z-10 py-16 sm:py-20 px-4 sm:px-6 lg:px-16 bg-[#020066] dark:bg-[#1b1b1f] dark:border-y dark:border-[#313138] text-white overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px)",
+            backgroundSize: "80px 80px",
+          }}
+        />
+        <div className="relative container mx-auto space-y-10">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
               الركائز الأساسية لإدارة الأرشيف والتنمية
@@ -311,7 +323,7 @@ export function LandingPage() {
       </section>
 
       {/* ── 4. ARCHITECTURE SECTION ── */}
-      <section id="architecture" className="py-20 lg:py-24 px-4 sm:px-6 lg:px-16 border-b border-border bg-background">
+      <section id="architecture" className="relative z-10 py-20 lg:py-24 px-4 sm:px-6 lg:px-16 border-b border-border bg-transparent">
         <div className="container mx-auto space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-secondary border border-border text-xs font-bold text-foreground">
@@ -336,7 +348,7 @@ export function LandingPage() {
                   <div className="size-11 rounded-xl bg-secondary text-primary flex items-center justify-center">
                     <Icon className="size-5.5" />
                   </div>
-                  <span className="text-[11px] font-bold text-[#8f6b24] dark:text-[#e6cc99] block">
+                  <span className="text-[11px] font-bold text-[#8f6b24] dark:text-[#f5c62c] block">
                     {arch.category}
                   </span>
                   <h3 className="text-base font-extrabold text-foreground">{arch.title}</h3>
@@ -351,7 +363,7 @@ export function LandingPage() {
       </section>
 
       {/* ── 5. CTA SECTION ── */}
-      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-16 bg-card/60 border-b border-border text-center">
+      <section className="relative z-10 py-20 sm:py-24 px-4 sm:px-6 lg:px-16 bg-card/55 border-b border-border text-center">
         <div className="container mx-auto max-w-3xl space-y-6">
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-foreground">
             منظومة وادي العين لإدارة الأرشيف الرقمي

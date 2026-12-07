@@ -116,7 +116,7 @@ export function DashboardSideBar() {
       {/* Brand Header */}
       <SidebarHeader className="border-b border-border p-4">
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-surface border border-border flex items-center justify-center p-1 shadow-xs shrink-0">
+          <div className="size-10 rounded-xl bg-surface dark:bg-white border border-border dark:border-[#f2be1a]/30 flex items-center justify-center p-1 shadow-xs shrink-0">
             <img
               src={logoImg}
               alt="شعار المؤسسة"
@@ -127,7 +127,7 @@ export function DashboardSideBar() {
             <span className="font-extrabold text-[15px] text-foreground leading-tight">
               مؤسسة وادي العين
             </span>
-            <span className="font-bold text-xs text-[#8f6b24] dark:text-[#e6cc99] leading-tight">
+            <span className="font-bold text-xs text-[#8f6b24] dark:text-[#f5c62c] leading-tight">
               نظام الأرشفة والتنمية
             </span>
           </div>
@@ -150,10 +150,9 @@ export function DashboardSideBar() {
                         end={item.end}
                         onClick={handleNavClick}
                         className={({ isActive }) =>
-                          `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[15px] font-bold transition-colors w-full ${
-                            isActive
-                              ? "bg-primary text-primary-foreground shadow-xs"
-                              : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                          `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[15px] font-bold transition-colors w-full ${isActive
+                            ? "bg-primary text-primary-foreground shadow-xs"
+                            : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                           }`
                         }
                       >
@@ -176,7 +175,7 @@ export function DashboardSideBar() {
         <Link
           to={ROUTES.DASHBOARD.PROFILE}
           onClick={handleNavClick}
-          className="flex items-center gap-3 p-2 rounded-2xl bg-surface-alt/60 hover:bg-secondary/70 border border-border/70 hover:border-[#020066]/40 dark:hover:border-blue-400/50 transition-all"
+          className="flex items-center gap-3 p-2 rounded-2xl bg-surface-alt/60 hover:bg-secondary/70 border border-border/70 hover:border-[#020066]/40 dark:hover:border-[#f2be1a]/50 transition-all"
         >
           <UserAvatar
             src={user?.image}

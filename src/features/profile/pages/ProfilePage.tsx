@@ -102,11 +102,11 @@ export const ProfilePage = () => {
       {/* Figma Identity Card */}
       <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-xs">
         {/* Top Navy Cover Banner with Gold Bottom Accent */}
-        <div className="relative h-[120px] bg-[#020066] overflow-hidden">
+        <div className="relative h-[120px] bg-[#020066] dark:bg-[#19191d] overflow-hidden">
           <div className="pointer-events-none absolute -top-10 -left-10 size-[200px] rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -top-24 -left-16 size-[320px] rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -top-40 -left-24 size-[460px] rounded-full border border-white/10" />
-          <div className="absolute inset-x-0 bottom-0 h-1 bg-[#cd9933]" />
+          <div className="absolute inset-x-0 bottom-0 h-1 bg-[#cd9933] dark:bg-[#f2be1a]" />
         </div>
 
         {/* Overlapping Avatar + Identity Details */}
@@ -117,8 +117,8 @@ export const ProfilePage = () => {
               src={profile.image}
               name={profile.name}
               fallbackText={getDottedInitials(profile.name)}
-              className="size-24 sm:size-28 rounded-full border-4 border-card ring-2 ring-[#020066]/85 dark:ring-blue-400/80 shadow-md bg-[#020066]"
-              fallbackClassName="text-2xl sm:text-3xl font-extrabold text-[#cd9933]"
+              className="size-24 sm:size-28 rounded-full border-4 border-card ring-2 ring-[#020066]/85 dark:ring-[#f2be1a]/75 shadow-md bg-[#020066] dark:bg-[#26262b]"
+              fallbackClassName="text-2xl sm:text-3xl font-extrabold text-[#cd9933] dark:text-[#f2be1a]"
             />
             {canEditProfile && (
               <button
@@ -162,7 +162,7 @@ export const ProfilePage = () => {
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
                           isDeptMembershipActive
-                            ? "bg-[#f2f2f7] dark:bg-primary/15 text-[#020066] dark:text-blue-300"
+                            ? "bg-[#f2f2f7] dark:bg-[#2a2a30] text-[#020066] dark:text-white"
                             : "bg-muted/60 text-muted-foreground"
                         )}
                       >

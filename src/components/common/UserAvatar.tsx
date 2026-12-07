@@ -37,7 +37,7 @@ export function UserAvatar({
     <div className="relative inline-flex shrink-0 select-none">
       <div
         className={cn(
-          "relative flex items-center justify-center overflow-hidden rounded-full border-2 border-card ring-2 ring-[#020066]/80 dark:ring-blue-400/75 shadow-xs bg-primary text-primary-foreground",
+          "relative flex items-center justify-center overflow-hidden rounded-full border-2 border-card ring-2 ring-[#020066]/80 dark:ring-[#f2be1a]/70 shadow-xs bg-primary text-primary-foreground",
           className,
           showImage && "bg-surface-alt"
         )}

@@ -56,7 +56,7 @@ export function AuthLayout({ children, showBackLink = true }: AuthLayoutProps) {
 
       {/* Mobile Branding Bar (Visible only on screens below lg) */}
       <div
-        className="lg:hidden bg-[#020066] text-white p-4 sm:p-5 flex items-center justify-between order-first"
+        className="lg:hidden bg-[#020066] dark:bg-[#19191d] text-white p-4 sm:p-5 flex items-center justify-between order-first"
         dir="rtl"
       >
         <div className="text-right">
