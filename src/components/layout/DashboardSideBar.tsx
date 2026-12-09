@@ -120,7 +120,7 @@ export function DashboardSideBar() {
   return (
     <Sidebar side="right" collapsible="offcanvas" className="bg-card border-l border-border" dir="rtl">
       {/* Brand Header */}
-      <SidebarHeader className="border-b border-border p-4">
+      <SidebarHeader className="h-[72px] shrink-0 justify-center border-b border-border px-4 py-0">
         <div className="flex items-center gap-3">
           <div className="size-10 rounded-xl bg-surface dark:bg-white border border-border dark:border-[#f2be1a]/30 flex items-center justify-center p-1 shadow-xs shrink-0">
             <img
@@ -129,7 +129,7 @@ export function DashboardSideBar() {
               className="size-full object-contain"
             />
           </div>
-          <div className="flex flex-col gap-2 text-right">
+          <div className="flex flex-col gap-1 text-right">
             <span className="font-extrabold text-[15px] text-foreground leading-tight">
               مؤسسة وادي العين
             </span>

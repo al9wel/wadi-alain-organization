@@ -40,21 +40,18 @@ export function FolderActions({
     rootFolderId != null &&
     Number(folder.parent_id) === Number(rootFolderId) &&
     folder.department_id !== null;
-  const isDepartmentSubfolder =
-    !isRootFolder && !isDepartmentMainFolder && folder.department_id !== null;
 
-  // Super Admin can rename any folder; non-super-admins can rename subfolders inside their departments
-  // (General folders and protected system folders remain Super Admin only).
+  // Aligned 1:1 with backend ArchiveFolderAccessGuard:
+  // - Super Admin can rename ANY folder (including Root & Department Main Folders).
+  // - Non-super-admins with archive.update-folders can rename General Folders AND subfolders of their active departments.
   const canRename =
-    canUpdateFolders && (isSuperAdmin || isDepartmentSubfolder);
-
-  // Root & Department Main Folders cannot be moved by anyone;
-  // Super Admin can move any other folder, employees can move subfolders inside their departments.
-  const canMove =
     canUpdateFolders &&
-    !isRootFolder &&
-    !isDepartmentMainFolder &&
-    (isSuperAdmin || isDepartmentSubfolder);
+    (isSuperAdmin || (!isRootFolder && !isDepartmentMainFolder));
+
+  // - Root Folder and Department Main Folders cannot be moved by anyone.
+  // - Any user with archive.update-folders can move General Folders and subfolders of their active departments.
+  const canMove =
+    canUpdateFolders && !isRootFolder && !isDepartmentMainFolder;
 
   return (
     <DropdownMenu>

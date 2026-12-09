@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { Loader2, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { ACTIONS } from "@/constants/permissions";
 import { useAuth } from "@/hooks/useAuth";
-import { usePermission } from "@/hooks/usePermission";
-import { useDepartments } from "@/features/departments/hooks/useDepartments";
 import type {
   ArchiveBreadcrumbItem,
   ArchiveFolder,
@@ -50,7 +47,6 @@ export function ArchiveExplorer({
   emptyDescription,
 }: ArchiveExplorerProps) {
   const { user } = useAuth();
-  const canViewDepartments = usePermission(ACTIONS.DEPARTMENTS_VIEW);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ArchiveViewMode>("grid");
@@ -72,55 +68,60 @@ export function ArchiveExplorer({
       isGlobalSearching
     );
 
-  // Load departments list only at Root contents for non-super-admins (to show locked department folders)
-  const shouldLoadDepartments =
-    isRootContents && !user?.isSuperAdmin && canViewDepartments;
-  const { data: departmentsData } = useDepartments(shouldLoadDepartments);
-
   const sourceFolders = isGlobalSearching
     ? (globalSearchData?.data ?? [])
     : folders;
 
-  // Build locked department folders for non-super-admins inside Root Folder
+  const isSuperAdmin = Boolean(user?.isSuperAdmin);
+  const userDepartments = user?.departments ?? [];
+  const activeDeptIds = new Set(
+    userDepartments
+      .filter((dept) => dept.is_active && dept.user_is_active)
+      .map((dept) => Number(dept.id))
+  );
+
+  // Separate accessible folders from locked department folders
+  // (Backend now returns all department folders for archive.view users;
+  // non-super-admins can only open General Folders or folders of their own active departments)
+  const accessibleFolders: ArchiveFolder[] = [];
   const lockedDepartments: LockedDepartmentFolder[] = [];
-  if (isRootContents && !user?.isSuperAdmin) {
-    const accessibleDeptIds = new Set(
-      folders
-        .map((item) => item.department_id)
-        .filter((id): id is number => id !== null)
+
+  for (const item of sourceFolders) {
+    const isDepartmentFolder = item.department_id !== null;
+    const canOpen =
+      isSuperAdmin ||
+      !isDepartmentFolder ||
+      activeDeptIds.has(Number(item.department_id));
+
+    if (canOpen) {
+      accessibleFolders.push(item);
+      continue;
+    }
+
+    const deptId = Number(item.department_id);
+    const matchingUserDept = userDepartments.find(
+      (d) => Number(d.id) === deptId
     );
-    const seenDeptIds = new Set<number>();
+    const deptIsActive =
+      item.department?.is_active ?? matchingUserDept?.is_active ?? true;
 
-    for (const userDept of user?.departments ?? []) {
-      const deptId = Number(userDept.id);
-      if (accessibleDeptIds.has(deptId) || seenDeptIds.has(deptId)) continue;
-      seenDeptIds.add(deptId);
-      lockedDepartments.push({
-        departmentId: deptId,
-        name: userDept.name,
-        reason: !userDept.is_active
-          ? `قسم «${userDept.name}» موقوف حالياً ولا يمكن الوصول إلى مجلده.`
-          : `عضويتك موقوفة في قسم «${userDept.name}»؛ ليس لديك صلاحية فتح هذا المجلد.`,
-      });
+    let reason = `ليس لديك صلاحية الوصول إلى مجلد قسم «${item.name}» لأنه لا ينتمي إلى قسمك النشط.`;
+    if (!deptIsActive) {
+      reason = `قسم «${item.name}» موقوف حالياً ولا يمكن الوصول إلى مجلده.`;
+    } else if (matchingUserDept && !matchingUserDept.user_is_active) {
+      reason = `عضويتك موقوفة في قسم «${item.name}»؛ ليس لديك صلاحية فتح هذا المجلد.`;
     }
 
-    for (const dept of departmentsData?.data ?? []) {
-      const deptId = Number(dept.id);
-      if (accessibleDeptIds.has(deptId) || seenDeptIds.has(deptId)) continue;
-      seenDeptIds.add(deptId);
-      lockedDepartments.push({
-        departmentId: deptId,
-        name: dept.name,
-        reason: !dept.is_active
-          ? `قسم «${dept.name}» موقوف حالياً ولا يمكن الوصول إلى مجلده.`
-          : `ليس لديك صلاحية الوصول إلى مجلد قسم «${dept.name}» لأنه لا ينتمي إلى قسمك النشط.`,
-      });
-    }
+    lockedDepartments.push({
+      departmentId: item.id,
+      name: item.name,
+      reason,
+    });
   }
 
   const normalizedSearch = trimmedSearch.toLowerCase();
 
-  const visibleFolders = sourceFolders
+  const visibleFolders = accessibleFolders
     .filter((item) => {
       if (isRootContents) {
         if (scopeFilter === "departments" && item.department_id === null) {
@@ -147,12 +148,15 @@ export function ArchiveExplorer({
     });
 
   const visibleLockedDepartments =
-    isRootContents && scopeFilter !== "general"
-      ? lockedDepartments.filter(
-          (locked) =>
-            !normalizedSearch ||
-            locked.name.toLowerCase().includes(normalizedSearch)
-        )
+    scopeFilter !== "general"
+      ? lockedDepartments
+          .filter(
+            (locked) =>
+              enableGlobalSearch ||
+              !normalizedSearch ||
+              locked.name.toLowerCase().includes(normalizedSearch)
+          )
+          .sort((a, b) => a.name.localeCompare(b.name, "ar"))
       : [];
 
   const totalVisible =
@@ -160,7 +164,7 @@ export function ArchiveExplorer({
 
   const toolbarTitle = isGlobalSearching ? "نتائج البحث في الأرشيف" : title;
   const toolbarSubtitle = isGlobalSearching
-    ? `تم العثور على ${visibleFolders.length} مجلد مطابق لعبارة «${trimmedSearch}»`
+    ? `تم العثور على ${totalVisible} مجلد مطابق لعبارة «${trimmedSearch}»`
     : (subtitle ??
       `${totalVisible} ${totalVisible === 1 ? "مجلد" : "مجلدات"}`);
 

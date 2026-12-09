@@ -77,14 +77,14 @@ function FolderTreeNode({
   const isCurrentParent =
     currentParentId !== null && Number(node.id) === Number(currentParentId);
 
-  // Tree is already pruned by backend ArchiveFolderAccessGuard to accessible folders only:
-  // Super Admin can move anywhere; non-super-admins can move into Root or any accessible department folder.
+  // Aligned 1:1 with backend ArchiveFolderAccessGuard::assertCanMoveFolder:
+  // Super Admin can move anywhere; non-super-admins can move to Root, any General Folder,
+  // or any folder belonging to their own active department(s) (other/inactive departments are locked).
   const isAllowedDestination =
     isSuperAdmin ||
     isRoot ||
-    (node.department_id !== null &&
-      (activeDepartmentIds.length === 0 ||
-        activeDepartmentIds.includes(Number(node.department_id))));
+    node.department_id === null ||
+    activeDepartmentIds.includes(Number(node.department_id));
 
   const isSelectable =
     !isBlockedSubtree && !isCurrentParent && isAllowedDestination;
