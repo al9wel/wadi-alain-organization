@@ -15,14 +15,18 @@ interface FolderTreeSelectorProps {
   rootFolder: ArchiveFolder;
   selectedTargetId: number | null;
   onSelectTarget: (targetFolder: ArchiveFolder) => void;
-  movingFolderId: number;
-  currentParentId: number | null;
+  movingFolderId?: number | null;
+  currentParentId?: number | null;
   isSuperAdmin: boolean;
   activeDepartmentIds: number[];
 }
 
-function collectSubtreeIds(folder: ArchiveFolder, targetId: number): Set<number> {
+function collectSubtreeIds(
+  folder: ArchiveFolder,
+  targetId?: number | null
+): Set<number> {
   const result = new Set<number>();
+  if (targetId == null) return result;
 
   const collectAll = (node: ArchiveFolder) => {
     result.add(Number(node.id));
@@ -198,8 +202,8 @@ export function FolderTreeSelector({
   rootFolder,
   selectedTargetId,
   onSelectTarget,
-  movingFolderId,
-  currentParentId,
+  movingFolderId = null,
+  currentParentId = null,
   isSuperAdmin,
   activeDepartmentIds,
 }: FolderTreeSelectorProps) {

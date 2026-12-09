@@ -6,7 +6,6 @@ import {
   ShieldAlert,
   Upload,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { ACTIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { usePermission } from "@/hooks/usePermission";
@@ -19,6 +18,7 @@ import { CreateFolderDialog } from "../components/CreateFolderDialog";
 export function ArchiveFolderPage() {
   const { folderId } = useParams<{ folderId: string }>();
   const canView = usePermission(ACTIONS.ARCHIVE_VIEW);
+  const canUploadFiles = usePermission(ACTIONS.ARCHIVE_UPLOAD_FILES);
   const { data, isPending, isError, error, refetch } =
     useArchiveFolderDetails(folderId);
 
@@ -51,15 +51,13 @@ export function ArchiveFolderPage() {
               {errorMessage}
             </p>
           </div>
-          <Button
-            asChild
-            className="h-11 px-6 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm gap-2 cursor-pointer"
+          <Link
+            to={ROUTES.DASHBOARD.ARCHIVE}
+            className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm shadow transition-colors cursor-pointer"
           >
-            <Link to={ROUTES.DASHBOARD.ARCHIVE}>
-              <ArrowRight className="size-4" />
-              <span>العودة إلى الأرشيف</span>
-            </Link>
-          </Button>
+            <ArrowRight className="size-4 shrink-0" />
+            <span>العودة إلى الأرشيف</span>
+          </Link>
         </div>
       );
     }
@@ -123,19 +121,15 @@ export function ArchiveFolderPage() {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            disabled
-            title="رفع الملفات سيتم تفعيله قريباً"
-            className="h-11 px-4 rounded-2xl border-border bg-card font-bold text-xs sm:text-sm gap-2 opacity-70"
-          >
-            <Upload className="size-4" />
-            <span>رفع ملف</span>
-            <span className="px-2 py-0.5 rounded-full bg-surface-alt border border-border text-[10px] font-bold text-muted-foreground">
-              قريباً
-            </span>
-          </Button>
+          {canUploadFiles && folder && (
+            <Link
+              to={`${ROUTES.DASHBOARD.ARCHIVE_UPLOAD}?folder=${folder.id}`}
+              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-2xl border border-border bg-card hover:bg-secondary text-foreground font-bold text-xs sm:text-sm shadow-sm transition-colors cursor-pointer"
+            >
+              <Upload className="size-4 shrink-0" />
+              <span>رفع ملف</span>
+            </Link>
+          )}
 
           {folder && (
             <CreateFolderDialog
@@ -159,14 +153,15 @@ export function ArchiveFolderPage() {
         <ArchiveExplorer
           key={folder.id}
           folders={folder.children ?? []}
+          files={folder.files ?? []}
           rootFolderId={rootFolderId}
           breadcrumbs={breadcrumbs}
           parentUrl={parentUrl}
-          title="المجلدات والمحتويات"
+          title="المجلدات والملفات"
           isRootContents={isRootFolder}
           searchPlaceholder="ابحث داخل هذا المجلد..."
           emptyTitle="هذا المجلد فارغ حالياً"
-          emptyDescription="اضغط على زر «إنشاء مجلد جديد» بالأعلى لإنشاء أول مجلد فرعي هنا."
+          emptyDescription="اضغط على زر «إنشاء مجلد جديد» أو «رفع ملف» بالأعلى لإضافة محتوى هنا."
         />
       )}
     </div>

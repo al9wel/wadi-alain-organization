@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -10,23 +11,25 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
-import type { ArchiveFolder, LockedDepartmentFolder } from "@/types";
+import type { ArchiveFile, ArchiveFolder, LockedDepartmentFolder } from "@/types";
 import {
   WindowsFolderIcon,
   type WindowsFolderVariant,
 } from "./WindowsFolderIcon";
 import { FolderActions } from "./FolderActions";
+import { ArchiveFileItem } from "./ArchiveFileItem";
 import type { ArchiveViewMode } from "./ArchiveToolbar";
 
 interface ArchiveExplorerListProps {
   folders: ArchiveFolder[];
+  files?: ArchiveFile[];
   lockedDepartments?: LockedDepartmentFolder[];
   rootFolderId?: number | null;
   viewMode: ArchiveViewMode;
   onRename: (folder: ArchiveFolder) => void;
   onMove: (folder: ArchiveFolder) => void;
+  onPreviewFile?: (file: ArchiveFile) => void;
   emptyTitle?: string;
   emptyDescription?: string;
 }
@@ -56,21 +59,55 @@ function formatArabicDate(dateStr?: string | null): string {
   });
 }
 
+const INITIAL_FILES_BATCH = 48;
+const FILES_BATCH_STEP = 48;
+
 export function ArchiveExplorerList({
   folders,
+  files = [],
   lockedDepartments = [],
   rootFolderId,
   viewMode,
   onRename,
   onMove,
-  emptyTitle = "لا توجد مجلدات في هذا المسار",
-  emptyDescription = "يمكنك إنشاء مجلد جديد لتنظيم ملفاتك ووثائقك داخل هذا الموقع.",
+  onPreviewFile,
+  emptyTitle = "لا توجد مجلدات أو ملفات في هذا المسار",
+  emptyDescription = "يمكنك إنشاء مجلد جديد أو رفع ملفات لتنظيم وثائقك داخل هذا الموقع.",
 }: ArchiveExplorerListProps) {
+  const [renderedFilesCount, setRenderedFilesCount] = useState(INITIAL_FILES_BATCH);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+
+  const visibleFiles = files.slice(0, renderedFilesCount);
+  const hasMoreFiles = files.length > visibleFiles.length;
+
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || !hasMoreFiles || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setRenderedFilesCount((prev) => prev + FILES_BATCH_STEP);
+        }
+      },
+      { rootMargin: "320px" }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMoreFiles, visibleFiles.length]);
+
   const handleLockedClick = (locked: LockedDepartmentFolder) => {
     toast.error(locked.reason);
   };
 
-  if (folders.length === 0 && lockedDepartments.length === 0) {
+  if (
+    folders.length === 0 &&
+    files.length === 0 &&
+    lockedDepartments.length === 0
+  ) {
     return (
       <div className="py-16 px-6 text-center space-y-3" dir="rtl">
         <div className="mx-auto flex justify-center opacity-75">
@@ -199,6 +236,33 @@ export function ArchiveExplorerList({
             </div>
           </button>
         ))}
+
+        {/* Files (rendered progressively in batches for huge folders) */}
+        {visibleFiles.map((file) => (
+          <ArchiveFileItem
+            key={`file-${file.id}`}
+            file={file}
+            viewMode="grid"
+            onPreview={(target) => onPreviewFile?.(target)}
+          />
+        ))}
+
+        {hasMoreFiles && (
+          <div
+            ref={loadMoreRef}
+            className="col-span-full py-3 flex justify-center"
+          >
+            <button
+              type="button"
+              onClick={() =>
+                setRenderedFilesCount((prev) => prev + FILES_BATCH_STEP)
+              }
+              className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-secondary text-xs font-bold text-foreground cursor-pointer transition-colors"
+            >
+              عرض المزيد من الملفات ({files.length - visibleFiles.length} متبقي)
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -280,16 +344,13 @@ export function ArchiveExplorerList({
             </Link>
 
             <div className="flex items-center gap-2 shrink-0 justify-end">
-              <Button
-                asChild
-                size="sm"
-                className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs gap-2 cursor-pointer"
+              <Link
+                to={ROUTES.DASHBOARD.ARCHIVE_FOLDER(folder.id)}
+                className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs shadow transition-colors cursor-pointer"
               >
-                <Link to={ROUTES.DASHBOARD.ARCHIVE_FOLDER(folder.id)}>
-                  <span>فتح المجلد</span>
-                  <ArrowLeft className="size-3.5" />
-                </Link>
-              </Button>
+                <span>فتح المجلد</span>
+                <ArrowLeft className="size-3.5 shrink-0" />
+              </Link>
 
               <FolderActions
                 folder={folder}
@@ -330,6 +391,30 @@ export function ArchiveExplorerList({
           </div>
         </button>
       ))}
+
+      {/* Files (rendered progressively in batches for huge folders) */}
+      {visibleFiles.map((file) => (
+        <ArchiveFileItem
+          key={`file-row-${file.id}`}
+          file={file}
+          viewMode="list"
+          onPreview={(target) => onPreviewFile?.(target)}
+        />
+      ))}
+
+      {hasMoreFiles && (
+        <div ref={loadMoreRef} className="py-3 flex justify-center">
+          <button
+            type="button"
+            onClick={() =>
+              setRenderedFilesCount((prev) => prev + FILES_BATCH_STEP)
+            }
+            className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-secondary text-xs font-bold text-foreground cursor-pointer transition-colors"
+          >
+            عرض المزيد من الملفات ({files.length - visibleFiles.length} متبقي)
+          </button>
+        </div>
+      )}
     </div>
   );
 }

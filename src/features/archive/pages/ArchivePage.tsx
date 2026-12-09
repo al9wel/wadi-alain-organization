@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { ChevronLeft, Loader2, Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { ACTIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { usePermission } from "@/hooks/usePermission";
@@ -12,6 +11,7 @@ import { CreateFolderDialog } from "../components/CreateFolderDialog";
 
 export function ArchivePage() {
   const canView = usePermission(ACTIONS.ARCHIVE_VIEW);
+  const canUploadFiles = usePermission(ACTIONS.ARCHIVE_UPLOAD_FILES);
   const { data, isPending, isError, refetch } = useArchiveFolders({
     parent_id: "",
     per_page: 100,
@@ -52,19 +52,15 @@ export function ArchivePage() {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            disabled
-            title="رفع الملفات سيتم تفعيله قريباً"
-            className="h-11 px-4 rounded-2xl border-border bg-card font-bold text-xs sm:text-sm gap-2 opacity-70"
-          >
-            <Upload className="size-4" />
-            <span>رفع ملف</span>
-            <span className="px-2 py-0.5 rounded-full bg-surface-alt border border-border text-[10px] font-bold text-muted-foreground">
-              قريباً
-            </span>
-          </Button>
+          {canUploadFiles && (
+            <Link
+              to={ROUTES.DASHBOARD.ARCHIVE_UPLOAD}
+              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-2xl border border-border bg-card hover:bg-secondary text-foreground font-bold text-xs sm:text-sm shadow-sm transition-colors cursor-pointer"
+            >
+              <Upload className="size-4 shrink-0" />
+              <span>رفع ملف</span>
+            </Link>
+          )}
 
           <CreateFolderDialog
             parentId={rootFolderId}

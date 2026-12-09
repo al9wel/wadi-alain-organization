@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import type {
   ArchiveBreadcrumbItem,
+  ArchiveFile,
   ArchiveFolder,
   LockedDepartmentFolder,
 } from "@/types";
@@ -11,16 +12,20 @@ import { useArchiveFolders } from "../hooks/useArchiveFolders";
 import { ArchivePathBar } from "./ArchivePathBar";
 import {
   ArchiveToolbar,
+  type ArchiveContentFilter,
   type ArchiveFolderScopeFilter,
   type ArchiveSortBy,
   type ArchiveViewMode,
 } from "./ArchiveToolbar";
 import { ArchiveExplorerList } from "./ArchiveExplorerList";
+import { getArchiveFileKind } from "../utils/fileHelpers";
 import { RenameFolderDialog } from "./RenameFolderDialog";
 import { MoveFolderDialog } from "./MoveFolderDialog";
+import { FilePreviewDialog } from "./FilePreviewDialog";
 
 interface ArchiveExplorerProps {
   folders: ArchiveFolder[];
+  files?: ArchiveFile[];
   rootFolderId: number | null;
   breadcrumbs: ArchiveBreadcrumbItem[];
   parentUrl?: string | null;
@@ -35,6 +40,7 @@ interface ArchiveExplorerProps {
 
 export function ArchiveExplorer({
   folders,
+  files = [],
   rootFolderId,
   breadcrumbs,
   parentUrl = null,
@@ -42,7 +48,7 @@ export function ArchiveExplorer({
   subtitle,
   isRootContents = false,
   enableGlobalSearch = false,
-  searchPlaceholder = "ابحث في المجلدات...",
+  searchPlaceholder = "ابحث في المجلدات والملفات...",
   emptyTitle,
   emptyDescription,
 }: ArchiveExplorerProps) {
@@ -53,15 +59,17 @@ export function ArchiveExplorer({
   const [sortBy, setSortBy] = useState<ArchiveSortBy>("name");
   const [scopeFilter, setScopeFilter] =
     useState<ArchiveFolderScopeFilter>("all");
+  const [contentFilter, setContentFilter] =
+    useState<ArchiveContentFilter>("all");
   const [renamingFolder, setRenamingFolder] = useState<ArchiveFolder | null>(
     null
   );
   const [movingFolder, setMovingFolder] = useState<ArchiveFolder | null>(null);
+  const [previewFile, setPreviewFile] = useState<ArchiveFile | null>(null);
 
   const trimmedSearch = searchQuery.trim();
   const isGlobalSearching = enableGlobalSearch && trimmedSearch.length > 0;
 
-  // Global cross-level search (used on top-level ArchivePage when user types a query)
   const { data: globalSearchData, isFetching: isSearchingGlobal } =
     useArchiveFolders(
       { search: trimmedSearch, all_levels: true, per_page: 100 },
@@ -81,8 +89,6 @@ export function ArchiveExplorer({
   );
 
   // Separate accessible folders from locked department folders
-  // (Backend now returns all department folders for archive.view users;
-  // non-super-admins can only open General Folders or folders of their own active departments)
   const accessibleFolders: ArchiveFolder[] = [];
   const lockedDepartments: LockedDepartmentFolder[] = [];
 
@@ -120,53 +126,81 @@ export function ArchiveExplorer({
   }
 
   const normalizedSearch = trimmedSearch.toLowerCase();
+  const showFoldersSection =
+    contentFilter === "all" || contentFilter === "folders";
+  const showFilesSection = contentFilter !== "folders";
 
-  const visibleFolders = accessibleFolders
-    .filter((item) => {
-      if (isRootContents) {
-        if (scopeFilter === "departments" && item.department_id === null) {
+  const visibleFolders = showFoldersSection
+    ? accessibleFolders
+      .filter((item) => {
+        if (isRootContents) {
+          if (scopeFilter === "departments" && item.department_id === null) {
+            return false;
+          }
+          if (scopeFilter === "general" && item.department_id !== null) {
+            return false;
+          }
+        }
+        if (
+          !enableGlobalSearch &&
+          normalizedSearch &&
+          !item.name.toLowerCase().includes(normalizedSearch)
+        ) {
           return false;
         }
-        if (scopeFilter === "general" && item.department_id !== null) {
-          return false;
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === "newest") {
+          return (b.created_at ?? "").localeCompare(a.created_at ?? "");
         }
-      }
-      if (
-        !enableGlobalSearch &&
-        normalizedSearch &&
-        !item.name.toLowerCase().includes(normalizedSearch)
-      ) {
-        return false;
-      }
-      return true;
-    })
-    .sort((a, b) => {
-      if (sortBy === "newest") {
-        return (b.created_at ?? "").localeCompare(a.created_at ?? "");
-      }
-      return a.name.localeCompare(b.name, "ar");
-    });
+        return a.name.localeCompare(b.name, "ar");
+      })
+    : [];
 
   const visibleLockedDepartments =
-    scopeFilter !== "general"
+    showFoldersSection && scopeFilter !== "general"
       ? lockedDepartments
-          .filter(
-            (locked) =>
-              enableGlobalSearch ||
-              !normalizedSearch ||
-              locked.name.toLowerCase().includes(normalizedSearch)
-          )
-          .sort((a, b) => a.name.localeCompare(b.name, "ar"))
+        .filter(
+          (locked) =>
+            enableGlobalSearch ||
+            !normalizedSearch ||
+            locked.name.toLowerCase().includes(normalizedSearch)
+        )
+        .sort((a, b) => a.name.localeCompare(b.name, "ar"))
       : [];
 
-  const totalVisible =
+  const visibleFiles = showFilesSection
+    ? files
+      .filter((file) => {
+        if (
+          normalizedSearch &&
+          !file.original_name.toLowerCase().includes(normalizedSearch)
+        ) {
+          return false;
+        }
+        const kind = getArchiveFileKind(file.extension, file.mime_type);
+        if (contentFilter === "images") return kind === "image";
+        if (contentFilter === "documents") return kind !== "image";
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === "newest") {
+          return (b.created_at ?? "").localeCompare(a.created_at ?? "");
+        }
+        return a.original_name.localeCompare(b.original_name, "ar");
+      })
+    : [];
+
+  const totalFolders =
     visibleFolders.length + visibleLockedDepartments.length;
+  const totalFiles = visibleFiles.length;
 
   const toolbarTitle = isGlobalSearching ? "نتائج البحث في الأرشيف" : title;
   const toolbarSubtitle = isGlobalSearching
-    ? `تم العثور على ${totalVisible} مجلد مطابق لعبارة «${trimmedSearch}»`
+    ? `تم العثور على ${totalFolders} مجلد مطابق لعبارة «${trimmedSearch}»`
     : (subtitle ??
-      `${totalVisible} ${totalVisible === 1 ? "مجلد" : "مجلدات"}`);
+      `${totalFolders} ${totalFolders === 1 ? "مجلد" : "مجلدات"} • ${totalFiles} ${totalFiles === 1 ? "ملف" : "ملفات"}`);
 
   return (
     <>
@@ -199,6 +233,9 @@ export function ArchiveExplorer({
           showScopeTabs={isRootContents}
           scopeFilter={scopeFilter}
           onScopeFilterChange={setScopeFilter}
+          showContentTabs={!isRootContents && files.length > 0}
+          contentFilter={contentFilter}
+          onContentFilterChange={setContentFilter}
         />
 
         {isSearchingGlobal ? (
@@ -211,13 +248,15 @@ export function ArchiveExplorer({
         ) : (
           <ArchiveExplorerList
             folders={visibleFolders}
+            files={visibleFiles}
             lockedDepartments={visibleLockedDepartments}
             rootFolderId={rootFolderId}
             viewMode={viewMode}
             onRename={(folder) => setRenamingFolder(folder)}
             onMove={(folder) => setMovingFolder(folder)}
+            onPreviewFile={(file) => setPreviewFile(file)}
             emptyTitle={
-              trimmedSearch ? "لا توجد مجلدات مطابقة لبحثك" : emptyTitle
+              trimmedSearch ? "لا توجد عناصر مطابقة لبحثك" : emptyTitle
             }
             emptyDescription={
               trimmedSearch
@@ -239,6 +278,12 @@ export function ArchiveExplorer({
         rootFolderId={rootFolderId}
         open={Boolean(movingFolder)}
         onOpenChange={(open) => !open && setMovingFolder(null)}
+      />
+
+      <FilePreviewDialog
+        file={previewFile}
+        open={Boolean(previewFile)}
+        onOpenChange={(open) => !open && setPreviewFile(null)}
       />
     </>
   );
