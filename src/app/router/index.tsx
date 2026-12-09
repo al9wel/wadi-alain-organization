@@ -11,6 +11,7 @@ import { PasswordChangedPage } from "@/features/auth/pages/PasswordChangedPage";
 import { MainPage } from "@/features/main/pages/MainPage";
 import { ArchivePage } from "@/features/archive/pages/ArchivePage";
 import { ArchiveFolderPage } from "@/features/archive/pages/ArchiveFolderPage";
+import { ArchiveUploadPage } from "@/features/archive/pages/ArchiveUploadPage";
 import { DepartmentsPage } from "@/features/departments/pages/DepartmentsPage";
 import { RolesPage } from "@/features/roles/pages/RolesPage";
 import { UsersLayout } from "@/features/users/layouts/UsersLayout";
@@ -91,6 +92,15 @@ export const router = createBrowserRouter([
               {
                 path: "archive/folders/:folderId",
                 element: <ArchiveFolderPage />,
+              },
+            ],
+          },
+          {
+            element: <ProtectedRoute requiredPermissions={[ACTIONS.ARCHIVE_UPLOAD_FILES]} />,
+            children: [
+              {
+                path: "archive/upload",
+                element: <ArchiveUploadPage />,
               },
             ],
           },

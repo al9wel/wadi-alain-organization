@@ -1,11 +1,16 @@
+import axios from "axios";
 import { apiClient } from "@/lib/api-client";
 import type {
   ApiResponse,
   ArchiveFolder,
   ArchiveFolderFilterParams,
   ArchiveFoldersPaginatedResponse,
+  ConfirmArchiveUploadsPayload,
+  ConfirmArchiveUploadsResponseData,
   CreateArchiveFolderPayload,
   MoveArchiveFolderPayload,
+  PresignArchiveUploadsPayload,
+  PresignArchiveUploadsResponseData,
   UpdateArchiveFolderPayload,
 } from "@/types";
 
@@ -58,6 +63,43 @@ export const archiveApi = {
       `/archive/folders/${id}/move`,
       payload
     );
+    return response.data;
+  },
+
+  presignFiles: async (
+    payload: PresignArchiveUploadsPayload
+  ): Promise<ApiResponse<PresignArchiveUploadsResponseData>> => {
+    const response = await apiClient.post<
+      ApiResponse<PresignArchiveUploadsResponseData>
+    >("/archive/files/presign", payload);
+    return response.data;
+  },
+
+  uploadToPresignedUrl: async (
+    uploadUrl: string,
+    file: Blob,
+    headers: Record<string, string>,
+    onProgress?: (percent: number) => void
+  ): Promise<void> => {
+    await axios.put(uploadUrl, file, {
+      headers,
+      onUploadProgress: (event) => {
+        if (!onProgress || !event.total) return;
+        const percent = Math.min(
+          100,
+          Math.round((event.loaded * 100) / event.total)
+        );
+        onProgress(percent);
+      },
+    });
+  },
+
+  confirmFiles: async (
+    payload: ConfirmArchiveUploadsPayload
+  ): Promise<ApiResponse<ConfirmArchiveUploadsResponseData>> => {
+    const response = await apiClient.post<
+      ApiResponse<ConfirmArchiveUploadsResponseData>
+    >("/archive/files/confirm", payload);
     return response.data;
   },
 };

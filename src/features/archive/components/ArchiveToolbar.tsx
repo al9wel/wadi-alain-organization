@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 export type ArchiveViewMode = "grid" | "list";
 export type ArchiveSortBy = "name" | "newest";
 export type ArchiveFolderScopeFilter = "all" | "departments" | "general";
+export type ArchiveContentFilter = "all" | "folders" | "documents" | "images";
 
 interface ArchiveToolbarProps {
   title: string;
@@ -22,6 +23,9 @@ interface ArchiveToolbarProps {
   showScopeTabs?: boolean;
   scopeFilter?: ArchiveFolderScopeFilter;
   onScopeFilterChange?: (scope: ArchiveFolderScopeFilter) => void;
+  showContentTabs?: boolean;
+  contentFilter?: ArchiveContentFilter;
+  onContentFilterChange?: (filter: ArchiveContentFilter) => void;
 }
 
 export function ArchiveToolbar({
@@ -34,11 +38,21 @@ export function ArchiveToolbar({
   showScopeTabs = false,
   scopeFilter = "all",
   onScopeFilterChange,
+  showContentTabs = false,
+  contentFilter = "all",
+  onContentFilterChange,
 }: ArchiveToolbarProps) {
   const scopeTabs: Array<{ value: ArchiveFolderScopeFilter; label: string }> = [
     { value: "all", label: "الكل" },
     { value: "departments", label: "مجلدات الأقسام" },
     { value: "general", label: "مجلدات عامة" },
+  ];
+
+  const contentTabs: Array<{ value: ArchiveContentFilter; label: string }> = [
+    { value: "all", label: "الكل" },
+    { value: "folders", label: "مجلدات" },
+    { value: "documents", label: "مستندات" },
+    { value: "images", label: "صور" },
   ];
 
   return (
@@ -64,6 +78,29 @@ export function ArchiveToolbar({
                   key={tab.value}
                   type="button"
                   onClick={() => onScopeFilterChange(tab.value)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer",
+                    isActive
+                      ? "bg-card text-primary shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {showContentTabs && onContentFilterChange && (
+          <div className="inline-flex items-center p-1 rounded-xl bg-surface-alt border border-border self-start">
+            {contentTabs.map((tab) => {
+              const isActive = contentFilter === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => onContentFilterChange(tab.value)}
                   className={cn(
                     "px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer",
                     isActive
