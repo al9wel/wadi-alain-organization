@@ -1,6 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import {
   Home,
+  FolderArchive,
   Building,
   ShieldCheck,
   Users,
@@ -65,6 +66,11 @@ export function DashboardSideBar() {
           path: ROUTES.DASHBOARD.ROOT,
           icon: Home,
           end: true,
+        },
+        {
+          title: "الأرشيف",
+          path: ROUTES.DASHBOARD.ARCHIVE,
+          icon: FolderArchive,
         },
         {
           title: "الأقسام",

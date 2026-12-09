@@ -12,6 +12,9 @@ export const ROUTES = {
   },
   DASHBOARD: {
     ROOT: "/dashboard",
+    ARCHIVE: "/dashboard/archive",
+    ARCHIVE_FOLDER: (folderId: number | string) =>
+      `/dashboard/archive/folders/${folderId}`,
     DEPARTMENTS: "/dashboard/departments",
     ROLES: "/dashboard/roles",
     USERS: "/dashboard/users",

@@ -9,6 +9,8 @@ import { ForgotPasswordPage } from "@/features/auth/pages/ForgotPasswordPage";
 import { ChangePasswordPage } from "@/features/auth/pages/ChangePasswordPage";
 import { PasswordChangedPage } from "@/features/auth/pages/PasswordChangedPage";
 import { MainPage } from "@/features/main/pages/MainPage";
+import { ArchivePage } from "@/features/archive/pages/ArchivePage";
+import { ArchiveFolderPage } from "@/features/archive/pages/ArchiveFolderPage";
 import { DepartmentsPage } from "@/features/departments/pages/DepartmentsPage";
 import { RolesPage } from "@/features/roles/pages/RolesPage";
 import { UsersLayout } from "@/features/users/layouts/UsersLayout";
@@ -78,6 +80,19 @@ export const router = createBrowserRouter([
           {
             index: true,
             element: <MainPage />,
+          },
+          {
+            element: <ProtectedRoute requiredPermissions={[ACTIONS.ARCHIVE_VIEW]} />,
+            children: [
+              {
+                path: ROUTES.DASHBOARD.ARCHIVE.split("/").pop(),
+                element: <ArchivePage />,
+              },
+              {
+                path: "archive/folders/:folderId",
+                element: <ArchiveFolderPage />,
+              },
+            ],
           },
           {
             element: <ProtectedRoute requiredPermissions={[ACTIONS.DEPARTMENTS_VIEW]} />,
