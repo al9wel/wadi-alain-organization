@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Building,
+  FolderArchive,
   History,
   Paperclip,
   Settings,
@@ -21,6 +22,7 @@ const GROUP_ICONS: Record<string, LucideIcon> = {
   activity_logs: History,
   roles: ShieldCheck,
   settings: Settings,
+  archive: FolderArchive,
 };
 
 interface PermissionsMatrixSelectorProps {

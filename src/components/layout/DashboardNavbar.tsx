@@ -28,6 +28,9 @@ export function DashboardNavbar() {
     if (location.pathname === ROUTES.DASHBOARD.ACTIVITY_LOGS) {
       return "سجل النشاط";
     }
+    if (location.pathname.startsWith(ROUTES.DASHBOARD.ARCHIVE)) {
+      return "الأرشيف الإلكتروني";
+    }
     if (location.pathname === ROUTES.DASHBOARD.DEPARTMENTS) {
       return "الأقسام";
     }

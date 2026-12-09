@@ -10,6 +10,7 @@ const GROUP_DESCRIPTIONS: Record<string, string> = {
   activity_logs: "العمليات المتعلقة بمراقبة سجل النشاطات وإحصائيات النظام",
   roles: "العمليات الخاصة بإدارة الأدوار والقوالب وإسناد الصلاحيات",
   settings: "العمليات الخاصة بعرض وتحديث إعدادات النظام",
+  archive: "العمليات التي يمكن منحها للمسميات الوظيفية على مستوى الأرشيف",
 };
 
 interface PermissionGroupsListProps {

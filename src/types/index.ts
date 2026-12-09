@@ -6,3 +6,4 @@ export * from "./attachment.types";
 export * from "./auth.types";
 export * from "./activity-log.types";
 export * from "./setting.types";
+export * from "./archive.types";

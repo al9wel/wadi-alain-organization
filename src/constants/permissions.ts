@@ -38,6 +38,12 @@ export const ACTIONS = {
   // Settings
   SETTINGS_VIEW: "settings.view",
   SETTINGS_UPDATE: "settings.update",
+
+  // Archive
+  ARCHIVE_VIEW: "archive.view",
+  ARCHIVE_CREATE_FOLDERS: "archive.create-folders",
+  ARCHIVE_UPDATE_FOLDERS: "archive.update-folders",
+  ARCHIVE_UPLOAD_FILES: "archive.upload-files",
 } as const;
 
 export type Action = (typeof ACTIONS)[keyof typeof ACTIONS];
@@ -68,4 +74,8 @@ export const PERMISSION_LABELS: Record<Action, string> = {
   [ACTIONS.USERS_ASSIGN_ROLES]: "إسناد وتعديل صلاحيات المستخدمين",
   [ACTIONS.SETTINGS_VIEW]: "عرض الإعدادات",
   [ACTIONS.SETTINGS_UPDATE]: "تعديل الإعدادات",
+  [ACTIONS.ARCHIVE_VIEW]: "عرض الأرشيف والمجلدات والملفات",
+  [ACTIONS.ARCHIVE_CREATE_FOLDERS]: "إنشاء مجلدات الأرشيف",
+  [ACTIONS.ARCHIVE_UPDATE_FOLDERS]: "تعديل ونقل مجلدات الأرشيف",
+  [ACTIONS.ARCHIVE_UPLOAD_FILES]: "رفع ملفات الأرشيف",
 } as const;
