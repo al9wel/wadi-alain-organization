@@ -34,6 +34,9 @@ export function DashboardNavbar() {
     if (location.pathname === ROUTES.DASHBOARD.ARCHIVE_SHARES) {
       return "روابط المشاركة";
     }
+    if (location.pathname === ROUTES.DASHBOARD.RECYCLE_BIN) {
+      return "سلة المحذوفات";
+    }
     if (location.pathname.startsWith(ROUTES.DASHBOARD.ARCHIVE)) {
       return "الأرشيف الإلكتروني";
     }

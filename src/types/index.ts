@@ -7,3 +7,4 @@ export * from "./auth.types";
 export * from "./activity-log.types";
 export * from "./setting.types";
 export * from "./archive.types";
+export * from "./recycle-bin.types";
