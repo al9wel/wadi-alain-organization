@@ -31,6 +31,9 @@ export function DashboardNavbar() {
     if (location.pathname === ROUTES.DASHBOARD.ARCHIVE_UPLOAD) {
       return "رفع وأرشفة ملفات";
     }
+    if (location.pathname === ROUTES.DASHBOARD.ARCHIVE_SHARES) {
+      return "روابط المشاركة";
+    }
     if (location.pathname.startsWith(ROUTES.DASHBOARD.ARCHIVE)) {
       return "الأرشيف الإلكتروني";
     }

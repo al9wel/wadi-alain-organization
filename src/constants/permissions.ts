@@ -43,7 +43,16 @@ export const ACTIONS = {
   ARCHIVE_VIEW: "archive.view",
   ARCHIVE_CREATE_FOLDERS: "archive.create-folders",
   ARCHIVE_UPDATE_FOLDERS: "archive.update-folders",
+  ARCHIVE_DELETE_FOLDERS: "archive.delete-folders",
+  ARCHIVE_UPDATE_FILES: "archive.update-files",
   ARCHIVE_UPLOAD_FILES: "archive.upload-files",
+  ARCHIVE_DELETE_FILES: "archive.delete-files",
+
+  // Shared Links
+  SHARED_LINKS_VIEW: "shared-links.view",
+  SHARED_LINKS_CREATE: "shared-links.create",
+  SHARED_LINKS_UPDATE: "shared-links.update",
+  SHARED_LINKS_REVOKE: "shared-links.revoke",
 } as const;
 
 export type Action = (typeof ACTIONS)[keyof typeof ACTIONS];
@@ -77,5 +86,12 @@ export const PERMISSION_LABELS: Record<Action, string> = {
   [ACTIONS.ARCHIVE_VIEW]: "عرض الأرشيف والمجلدات والملفات",
   [ACTIONS.ARCHIVE_CREATE_FOLDERS]: "إنشاء مجلدات الأرشيف",
   [ACTIONS.ARCHIVE_UPDATE_FOLDERS]: "تعديل ونقل مجلدات الأرشيف",
+  [ACTIONS.ARCHIVE_DELETE_FOLDERS]: "حذف مجلدات الأرشيف",
+  [ACTIONS.ARCHIVE_UPDATE_FILES]: "تعديل ونقل ملفات الأرشيف",
   [ACTIONS.ARCHIVE_UPLOAD_FILES]: "رفع ملفات الأرشيف",
+  [ACTIONS.ARCHIVE_DELETE_FILES]: "حذف ملفات الأرشيف",
+  [ACTIONS.SHARED_LINKS_VIEW]: "عرض جميع روابط المشاركة",
+  [ACTIONS.SHARED_LINKS_CREATE]: "إنشاء رابط مشاركة",
+  [ACTIONS.SHARED_LINKS_UPDATE]: "تعديل روابط المشاركة",
+  [ACTIONS.SHARED_LINKS_REVOKE]: "إلغاء روابط المشاركة",
 } as const;

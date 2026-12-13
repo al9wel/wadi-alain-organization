@@ -176,3 +176,109 @@ export interface LockedDepartmentFolder {
   name: string;
   reason: string;
 }
+
+export interface UpdateArchiveFilePayload {
+  original_name: string;
+}
+
+export interface MoveArchiveFilesPayload {
+  file_ids: number[];
+  target_folder_id: number | null;
+}
+
+export interface MoveArchiveFilesResponseData {
+  moved_count: number;
+  files: ArchiveFile[];
+}
+
+export interface DeleteArchiveFilesPayload {
+  file_ids: number[];
+}
+
+export interface DeleteArchiveFilesResponseData {
+  deleted_count: number;
+  file_ids: number[];
+}
+
+export interface DeleteArchiveFoldersPayload {
+  folder_ids: number[];
+  confirm?: boolean;
+}
+
+export interface DeleteArchiveFoldersResponseData {
+  deleted_folders_count: number;
+  deleted_subfolders_count: number;
+  deleted_files_count: number;
+  folder_ids: number[];
+}
+
+export interface FolderHasContentsErrorData {
+  code: "FOLDER_HAS_CONTENTS";
+  requires_confirmation: boolean;
+  folders_count: number;
+  subfolders_count: number;
+  files_count: number;
+}
+
+export type ShareResourceType = "folder" | "file";
+
+export type SharedLinkStatus = "active" | "expired" | "revoked" | string;
+
+export interface SharedLinkActor {
+  id: number;
+  name: string;
+}
+
+/**
+ * Shared link model aligned 1:1 with Laravel SharedLinkResource.
+ */
+export interface SharedLink {
+  id: string;
+  title: string | null;
+  resource_type: ShareResourceType;
+  resource_id: number;
+  resource_name: string | null;
+  status: SharedLinkStatus;
+  allow_view: boolean;
+  allow_download: boolean;
+  password_protected: boolean;
+  share_url?: string;
+  department_id: number | null;
+  department?: ArchiveFolderDepartment | null;
+  creator?: SharedLinkActor | null;
+  revoker?: SharedLinkActor | null;
+  access_count: number;
+  download_count: number;
+  last_accessed_at?: string | null;
+  expires_at?: string | null;
+  revoked_at?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface CreateSharedLinkPayload {
+  resource_type: ShareResourceType;
+  resource_id: number;
+  title?: string | null;
+  duration_hours?: number | null;
+  allow_view?: boolean;
+  allow_download?: boolean;
+  password?: string | null;
+}
+
+export interface UpdateSharedLinkPayload {
+  title?: string | null;
+  duration_hours?: number;
+  allow_view?: boolean;
+  allow_download?: boolean;
+  password?: string | null;
+}
+
+export interface SharedLinksFilterParams {
+  resource_type?: ShareResourceType;
+  resource_id?: number;
+  status?: "active" | "expired" | "revoked";
+  search?: string;
+  page?: number;
+  per_page?: number;
+}

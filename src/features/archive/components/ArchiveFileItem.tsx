@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import type { ArchiveFile } from "@/types";
 import type { ArchiveViewMode } from "./ArchiveToolbar";
 import { ArchiveThumbnailImage } from "./ArchiveThumbnailImage";
+import { FileActions } from "./FileActions";
 import {
   getArchiveFileKind,
   getArchiveFileTypeLabel,
@@ -91,12 +92,20 @@ interface ArchiveFileItemProps {
   file: ArchiveFile;
   viewMode: ArchiveViewMode;
   onPreview: (file: ArchiveFile) => void;
+  onRename: (file: ArchiveFile) => void;
+  onMove: (file: ArchiveFile) => void;
+  onShare: (file: ArchiveFile) => void;
+  onDelete: (file: ArchiveFile) => void;
 }
 
 export function ArchiveFileItem({
   file,
   viewMode,
   onPreview,
+  onRename,
+  onMove,
+  onShare,
+  onDelete,
 }: ArchiveFileItemProps) {
   const kind = getArchiveFileKind(file.extension, file.mime_type);
   const typeLabel = getArchiveFileTypeLabel(file.extension, file.mime_type);
@@ -123,29 +132,44 @@ export function ArchiveFileItem({
 
     return (
       <div className="group rounded-2xl border border-border bg-card hover:border-primary/45 hover:bg-primary/[0.02] hover:shadow-sm transition-all p-4 flex flex-col justify-between gap-3 [content-visibility:auto]">
-        <div
-          onClick={() => onPreview(file)}
-          className="cursor-pointer space-y-3"
-        >
-          {/* Visual Tile */}
+        <div className="space-y-3">
+          {/* Visual Tile + Actions */}
           <div className="flex items-start justify-between gap-2">
-            {thumbnailSrc ? (
-              <ArchiveThumbnailImage
-                src={thumbnailSrc}
-                alt={file.original_name}
-                className="size-14 rounded-xl"
-                fallback={iconBadge}
-              />
-            ) : (
-              iconBadge
-            )}
+            <div
+              onClick={() => onPreview(file)}
+              className="cursor-pointer shrink-0"
+            >
+              {thumbnailSrc ? (
+                <ArchiveThumbnailImage
+                  src={thumbnailSrc}
+                  alt={file.original_name}
+                  className="size-14 rounded-xl"
+                  fallback={iconBadge}
+                />
+              ) : (
+                iconBadge
+              )}
+            </div>
 
-            <span className="px-2 py-0.5 rounded-full bg-surface-alt border border-border text-[10px] font-bold text-muted-foreground shrink-0">
-              {file.size_human}
-            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-surface-alt border border-border text-[10px] font-bold text-muted-foreground">
+                {file.size_human}
+              </span>
+              <FileActions
+                file={file}
+                onPreview={onPreview}
+                onRename={onRename}
+                onMove={onMove}
+                onShare={onShare}
+                onDelete={onDelete}
+              />
+            </div>
           </div>
 
-          <div className="space-y-1 text-right">
+          <div
+            onClick={() => onPreview(file)}
+            className="cursor-pointer space-y-1 text-right"
+          >
             <h3
               className="text-sm font-extrabold text-foreground group-hover:text-primary transition-colors truncate"
               title={file.original_name}
@@ -291,6 +315,15 @@ export function ArchiveFileItem({
             <span>تحميل</span>
           </a>
         )}
+
+        <FileActions
+          file={file}
+          onPreview={onPreview}
+          onRename={onRename}
+          onMove={onMove}
+          onShare={onShare}
+          onDelete={onDelete}
+        />
       </div>
     </div>
   );

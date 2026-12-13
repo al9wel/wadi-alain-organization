@@ -22,6 +22,26 @@ import { getArchiveFileKind } from "../utils/fileHelpers";
 import { RenameFolderDialog } from "./RenameFolderDialog";
 import { MoveFolderDialog } from "./MoveFolderDialog";
 import { FilePreviewDialog } from "./FilePreviewDialog";
+import { RenameFileDialog } from "./RenameFileDialog";
+import { MoveFileDialog } from "./MoveFileDialog";
+import {
+  DeleteArchiveItemDialog,
+  type DeleteArchiveTarget,
+} from "./DeleteArchiveItemDialog";
+import {
+  ShareArchiveItemDialog,
+  type ShareArchiveTarget,
+} from "./ShareArchiveItemDialog";
+
+type ActiveArchiveDialog =
+  | { type: "rename-folder"; folder: ArchiveFolder }
+  | { type: "move-folder"; folder: ArchiveFolder }
+  | { type: "preview-file"; file: ArchiveFile }
+  | { type: "rename-file"; file: ArchiveFile }
+  | { type: "move-file"; file: ArchiveFile }
+  | { type: "delete"; target: DeleteArchiveTarget }
+  | { type: "share"; target: ShareArchiveTarget }
+  | null;
 
 interface ArchiveExplorerProps {
   folders: ArchiveFolder[];
@@ -61,11 +81,8 @@ export function ArchiveExplorer({
     useState<ArchiveFolderScopeFilter>("all");
   const [contentFilter, setContentFilter] =
     useState<ArchiveContentFilter>("all");
-  const [renamingFolder, setRenamingFolder] = useState<ArchiveFolder | null>(
-    null
-  );
-  const [movingFolder, setMovingFolder] = useState<ArchiveFolder | null>(null);
-  const [previewFile, setPreviewFile] = useState<ArchiveFile | null>(null);
+  const [activeDialog, setActiveDialog] =
+    useState<ActiveArchiveDialog>(null);
 
   const trimmedSearch = searchQuery.trim();
   const isGlobalSearching = enableGlobalSearch && trimmedSearch.length > 0;
@@ -252,9 +269,45 @@ export function ArchiveExplorer({
             lockedDepartments={visibleLockedDepartments}
             rootFolderId={rootFolderId}
             viewMode={viewMode}
-            onRename={(folder) => setRenamingFolder(folder)}
-            onMove={(folder) => setMovingFolder(folder)}
-            onPreviewFile={(file) => setPreviewFile(file)}
+            onRename={(folder) =>
+              setActiveDialog({ type: "rename-folder", folder })
+            }
+            onMove={(folder) =>
+              setActiveDialog({ type: "move-folder", folder })
+            }
+            onShareFolder={(folder) =>
+              setActiveDialog({
+                type: "share",
+                target: { type: "folder", item: folder },
+              })
+            }
+            onDeleteFolder={(folder) =>
+              setActiveDialog({
+                type: "delete",
+                target: { type: "folder", item: folder },
+              })
+            }
+            onPreviewFile={(file) =>
+              setActiveDialog({ type: "preview-file", file })
+            }
+            onRenameFile={(file) =>
+              setActiveDialog({ type: "rename-file", file })
+            }
+            onMoveFile={(file) =>
+              setActiveDialog({ type: "move-file", file })
+            }
+            onShareFile={(file) =>
+              setActiveDialog({
+                type: "share",
+                target: { type: "file", item: file },
+              })
+            }
+            onDeleteFile={(file) =>
+              setActiveDialog({
+                type: "delete",
+                target: { type: "file", item: file },
+              })
+            }
             emptyTitle={
               trimmedSearch ? "لا توجد عناصر مطابقة لبحثك" : emptyTitle
             }
@@ -268,22 +321,51 @@ export function ArchiveExplorer({
       </div>
 
       <RenameFolderDialog
-        folder={renamingFolder}
-        open={Boolean(renamingFolder)}
-        onOpenChange={(open) => !open && setRenamingFolder(null)}
+        folder={
+          activeDialog?.type === "rename-folder" ? activeDialog.folder : null
+        }
+        open={activeDialog?.type === "rename-folder"}
+        onOpenChange={(open) => !open && setActiveDialog(null)}
       />
 
       <MoveFolderDialog
-        folder={movingFolder}
+        folder={
+          activeDialog?.type === "move-folder" ? activeDialog.folder : null
+        }
         rootFolderId={rootFolderId}
-        open={Boolean(movingFolder)}
-        onOpenChange={(open) => !open && setMovingFolder(null)}
+        open={activeDialog?.type === "move-folder"}
+        onOpenChange={(open) => !open && setActiveDialog(null)}
       />
 
       <FilePreviewDialog
-        file={previewFile}
-        open={Boolean(previewFile)}
-        onOpenChange={(open) => !open && setPreviewFile(null)}
+        file={activeDialog?.type === "preview-file" ? activeDialog.file : null}
+        open={activeDialog?.type === "preview-file"}
+        onOpenChange={(open) => !open && setActiveDialog(null)}
+      />
+
+      <RenameFileDialog
+        file={activeDialog?.type === "rename-file" ? activeDialog.file : null}
+        open={activeDialog?.type === "rename-file"}
+        onOpenChange={(open) => !open && setActiveDialog(null)}
+      />
+
+      <MoveFileDialog
+        file={activeDialog?.type === "move-file" ? activeDialog.file : null}
+        rootFolderId={rootFolderId}
+        open={activeDialog?.type === "move-file"}
+        onOpenChange={(open) => !open && setActiveDialog(null)}
+      />
+
+      <DeleteArchiveItemDialog
+        target={activeDialog?.type === "delete" ? activeDialog.target : null}
+        open={activeDialog?.type === "delete"}
+        onOpenChange={(open) => !open && setActiveDialog(null)}
+      />
+
+      <ShareArchiveItemDialog
+        target={activeDialog?.type === "share" ? activeDialog.target : null}
+        open={activeDialog?.type === "share"}
+        onOpenChange={(open) => !open && setActiveDialog(null)}
       />
     </>
   );

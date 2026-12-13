@@ -60,6 +60,30 @@ export function isInlinePreviewableKind(kind: ArchiveFileKind): boolean {
 }
 
 /**
+ * Rewrites the origin of a backend-returned share_url using VITE_SHARE_BASE_URL
+ * when configured, so links point to the actual public share portal host/port.
+ */
+export function resolvePublicShareUrl(rawUrl?: string | null): string {
+  const trimmed = (rawUrl ?? "").trim();
+  if (!trimmed) return "";
+
+  const configuredBase = (
+    (import.meta.env.VITE_SHARE_BASE_URL as string | undefined) ?? ""
+  )
+    .trim()
+    .replace(/\/+$/, "");
+
+  if (!configuredBase) return trimmed;
+
+  try {
+    const parsed = new URL(trimmed);
+    return `${configuredBase}${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return `${configuredBase}/${trimmed.replace(/^\/+/, "")}`;
+  }
+}
+
+/**
  * Generates a lightweight WebP thumbnail Blob in the browser using native Canvas
  * so large camera images do not need to be downloaded and resized by the server.
  * Never throws: returns null if the browser or image format is unsupported.
