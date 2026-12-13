@@ -2,6 +2,7 @@ import { Link, NavLink } from "react-router-dom";
 import {
   Home,
   FolderArchive,
+  Trash2,
   Building,
   ShieldCheck,
   Users,
@@ -71,6 +72,11 @@ export function DashboardSideBar() {
           title: "الأرشيف",
           path: ROUTES.DASHBOARD.ARCHIVE,
           icon: FolderArchive,
+        },
+        {
+          title: "سلة المحذوفات",
+          path: ROUTES.DASHBOARD.RECYCLE_BIN,
+          icon: Trash2,
         },
         {
           title: "الأقسام",

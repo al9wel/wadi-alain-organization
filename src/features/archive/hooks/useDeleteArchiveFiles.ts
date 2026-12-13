@@ -20,6 +20,7 @@ export const useDeleteArchiveFiles = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["archive", "folders"] });
       queryClient.invalidateQueries({ queryKey: ["archive", "shares"] });
+      queryClient.invalidateQueries({ queryKey: ["recycle-bin"] });
     },
   });
 };

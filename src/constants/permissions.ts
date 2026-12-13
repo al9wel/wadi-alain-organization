@@ -48,6 +48,11 @@ export const ACTIONS = {
   ARCHIVE_UPLOAD_FILES: "archive.upload-files",
   ARCHIVE_DELETE_FILES: "archive.delete-files",
 
+  // Recycle Bin
+  RECYCLE_BIN_VIEW: "recycle-bin.view",
+  RECYCLE_BIN_RESTORE: "recycle-bin.restore",
+  RECYCLE_BIN_FORCE_DELETE: "recycle-bin.force-delete",
+
   // Shared Links
   SHARED_LINKS_VIEW: "shared-links.view",
   SHARED_LINKS_CREATE: "shared-links.create",
@@ -90,6 +95,9 @@ export const PERMISSION_LABELS: Record<Action, string> = {
   [ACTIONS.ARCHIVE_UPDATE_FILES]: "تعديل ونقل ملفات الأرشيف",
   [ACTIONS.ARCHIVE_UPLOAD_FILES]: "رفع ملفات الأرشيف",
   [ACTIONS.ARCHIVE_DELETE_FILES]: "حذف ملفات الأرشيف",
+  [ACTIONS.RECYCLE_BIN_VIEW]: "عرض سلة المحذوفات",
+  [ACTIONS.RECYCLE_BIN_RESTORE]: "استعادة المحذوفات",
+  [ACTIONS.RECYCLE_BIN_FORCE_DELETE]: "الحذف النهائي من سلة المحذوفات",
   [ACTIONS.SHARED_LINKS_VIEW]: "عرض جميع روابط المشاركة",
   [ACTIONS.SHARED_LINKS_CREATE]: "إنشاء رابط مشاركة",
   [ACTIONS.SHARED_LINKS_UPDATE]: "تعديل روابط المشاركة",

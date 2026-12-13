@@ -13,6 +13,7 @@ import { ArchivePage } from "@/features/archive/pages/ArchivePage";
 import { ArchiveFolderPage } from "@/features/archive/pages/ArchiveFolderPage";
 import { ArchiveUploadPage } from "@/features/archive/pages/ArchiveUploadPage";
 import { SharedLinksPage } from "@/features/archive/pages/SharedLinksPage";
+import { RecycleBinPage } from "@/features/recycle-bin/pages/RecycleBinPage";
 import { DepartmentsPage } from "@/features/departments/pages/DepartmentsPage";
 import { RolesPage } from "@/features/roles/pages/RolesPage";
 import { UsersLayout } from "@/features/users/layouts/UsersLayout";
@@ -119,6 +120,15 @@ export const router = createBrowserRouter([
               {
                 path: "archive/shares",
                 element: <SharedLinksPage />,
+              },
+            ],
+          },
+          {
+            element: <ProtectedRoute requiredPermissions={[ACTIONS.RECYCLE_BIN_VIEW]} />,
+            children: [
+              {
+                path: ROUTES.DASHBOARD.RECYCLE_BIN.split("/").pop(),
+                element: <RecycleBinPage />,
               },
             ],
           },

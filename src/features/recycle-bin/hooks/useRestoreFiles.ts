@@ -1,0 +1,25 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ACTIONS } from "@/constants/permissions";
+import { usePermission } from "@/hooks/usePermission";
+import type { RestoreFilesPayload } from "@/types";
+import { recycleBinApi } from "../api/recycleBinApi";
+
+export const useRestoreFiles = () => {
+  const queryClient = useQueryClient();
+  const canRestore = usePermission(ACTIONS.RECYCLE_BIN_RESTORE);
+
+  return useMutation({
+    mutationFn: (payload: RestoreFilesPayload) => {
+      if (!canRestore) {
+        return Promise.reject(
+          new Error("ليس لديك صلاحية استعادة الملفات من سلة المحذوفات.")
+        );
+      }
+      return recycleBinApi.restoreFiles(payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["recycle-bin"] });
+      queryClient.invalidateQueries({ queryKey: ["archive", "folders"] });
+    },
+  });
+};

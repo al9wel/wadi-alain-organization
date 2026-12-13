@@ -15,6 +15,7 @@ export const ROUTES = {
     ARCHIVE: "/dashboard/archive",
     ARCHIVE_UPLOAD: "/dashboard/archive/upload",
     ARCHIVE_SHARES: "/dashboard/archive/shares",
+    RECYCLE_BIN: "/dashboard/recycle-bin",
     ARCHIVE_FOLDER: (folderId: number | string) =>
       `/dashboard/archive/folders/${folderId}`,
     DEPARTMENTS: "/dashboard/departments",
