@@ -29,7 +29,13 @@ interface ArchiveExplorerListProps {
   viewMode: ArchiveViewMode;
   onRename: (folder: ArchiveFolder) => void;
   onMove: (folder: ArchiveFolder) => void;
-  onPreviewFile?: (file: ArchiveFile) => void;
+  onShareFolder: (folder: ArchiveFolder) => void;
+  onDeleteFolder: (folder: ArchiveFolder) => void;
+  onPreviewFile: (file: ArchiveFile) => void;
+  onRenameFile: (file: ArchiveFile) => void;
+  onMoveFile: (file: ArchiveFile) => void;
+  onShareFile: (file: ArchiveFile) => void;
+  onDeleteFile: (file: ArchiveFile) => void;
   emptyTitle?: string;
   emptyDescription?: string;
 }
@@ -70,7 +76,13 @@ export function ArchiveExplorerList({
   viewMode,
   onRename,
   onMove,
+  onShareFolder,
+  onDeleteFolder,
   onPreviewFile,
+  onRenameFile,
+  onMoveFile,
+  onShareFile,
+  onDeleteFile,
   emptyTitle = "لا توجد مجلدات أو ملفات في هذا المسار",
   emptyDescription = "يمكنك إنشاء مجلد جديد أو رفع ملفات لتنظيم وثائقك داخل هذا الموقع.",
 }: ArchiveExplorerListProps) {
@@ -158,6 +170,8 @@ export function ArchiveExplorerList({
                   rootFolderId={rootFolderId}
                   onRename={onRename}
                   onMove={onMove}
+                  onShare={onShareFolder}
+                  onDelete={onDeleteFolder}
                 />
               </div>
 
@@ -243,7 +257,11 @@ export function ArchiveExplorerList({
             key={`file-${file.id}`}
             file={file}
             viewMode="grid"
-            onPreview={(target) => onPreviewFile?.(target)}
+            onPreview={onPreviewFile}
+            onRename={onRenameFile}
+            onMove={onMoveFile}
+            onShare={onShareFile}
+            onDelete={onDeleteFile}
           />
         ))}
 
@@ -357,6 +375,8 @@ export function ArchiveExplorerList({
                 rootFolderId={rootFolderId}
                 onRename={onRename}
                 onMove={onMove}
+                onShare={onShareFolder}
+                onDelete={onDeleteFolder}
               />
             </div>
           </div>
@@ -398,7 +418,11 @@ export function ArchiveExplorerList({
           key={`file-row-${file.id}`}
           file={file}
           viewMode="list"
-          onPreview={(target) => onPreviewFile?.(target)}
+          onPreview={onPreviewFile}
+          onRename={onRenameFile}
+          onMove={onMoveFile}
+          onShare={onShareFile}
+          onDelete={onDeleteFile}
         />
       ))}
 

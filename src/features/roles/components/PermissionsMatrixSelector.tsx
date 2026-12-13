@@ -5,8 +5,10 @@ import {
   History,
   Paperclip,
   Settings,
+  Share2,
   Shield,
   ShieldCheck,
+  Trash2,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -23,6 +25,8 @@ const GROUP_ICONS: Record<string, LucideIcon> = {
   roles: ShieldCheck,
   settings: Settings,
   archive: FolderArchive,
+  recycle_bin: Trash2,
+  shared_links: Share2,
 };
 
 interface PermissionsMatrixSelectorProps {

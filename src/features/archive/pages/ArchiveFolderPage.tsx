@@ -2,13 +2,14 @@ import { Link, useParams } from "react-router-dom";
 import {
   ArrowRight,
   ChevronLeft,
+  Link2,
   Loader2,
   ShieldAlert,
   Upload,
 } from "lucide-react";
 import { ACTIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { usePermission } from "@/hooks/usePermission";
+import { useHasAnyPermission, usePermission } from "@/hooks/usePermission";
 import Unauthorized from "@/app/pages/Unauthorized";
 import ErrorState from "@/app/pages/ErrorState";
 import { useArchiveFolderDetails } from "../hooks/useArchiveFolderDetails";
@@ -19,6 +20,11 @@ export function ArchiveFolderPage() {
   const { folderId } = useParams<{ folderId: string }>();
   const canView = usePermission(ACTIONS.ARCHIVE_VIEW);
   const canUploadFiles = usePermission(ACTIONS.ARCHIVE_UPLOAD_FILES);
+  const canManageShares = useHasAnyPermission([
+    ACTIONS.SHARED_LINKS_VIEW,
+    ACTIONS.SHARED_LINKS_UPDATE,
+    ACTIONS.SHARED_LINKS_REVOKE,
+  ]);
   const { data, isPending, isError, error, refetch } =
     useArchiveFolderDetails(folderId);
 
@@ -120,7 +126,17 @@ export function ArchiveFolderPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center flex-wrap gap-2.5 shrink-0">
+          {canManageShares && (
+            <Link
+              to={ROUTES.DASHBOARD.ARCHIVE_SHARES}
+              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-2xl border border-border bg-card hover:bg-secondary text-foreground font-bold text-xs sm:text-sm shadow-sm transition-colors cursor-pointer"
+            >
+              <Link2 className="size-4 shrink-0 text-[#cd9933]" />
+              <span>روابط المشاركة</span>
+            </Link>
+          )}
+
           {canUploadFiles && folder && (
             <Link
               to={`${ROUTES.DASHBOARD.ARCHIVE_UPLOAD}?folder=${folder.id}`}

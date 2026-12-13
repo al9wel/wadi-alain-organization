@@ -12,6 +12,7 @@ import { MainPage } from "@/features/main/pages/MainPage";
 import { ArchivePage } from "@/features/archive/pages/ArchivePage";
 import { ArchiveFolderPage } from "@/features/archive/pages/ArchiveFolderPage";
 import { ArchiveUploadPage } from "@/features/archive/pages/ArchiveUploadPage";
+import { SharedLinksPage } from "@/features/archive/pages/SharedLinksPage";
 import { DepartmentsPage } from "@/features/departments/pages/DepartmentsPage";
 import { RolesPage } from "@/features/roles/pages/RolesPage";
 import { UsersLayout } from "@/features/users/layouts/UsersLayout";
@@ -101,6 +102,23 @@ export const router = createBrowserRouter([
               {
                 path: "archive/upload",
                 element: <ArchiveUploadPage />,
+              },
+            ],
+          },
+          {
+            element: (
+              <ProtectedRoute
+                requiredPermissions={[
+                  ACTIONS.SHARED_LINKS_VIEW,
+                  ACTIONS.SHARED_LINKS_UPDATE,
+                  ACTIONS.SHARED_LINKS_REVOKE,
+                ]}
+              />
+            ),
+            children: [
+              {
+                path: "archive/shares",
+                element: <SharedLinksPage />,
               },
             ],
           },

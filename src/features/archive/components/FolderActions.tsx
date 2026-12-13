@@ -3,13 +3,16 @@ import {
   FolderInput,
   FolderOpen,
   MoreHorizontal,
+  Share2,
   SquarePen,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ACTIONS } from "@/constants/permissions";
@@ -23,6 +26,8 @@ interface FolderActionsProps {
   rootFolderId?: number | null;
   onRename: (folder: ArchiveFolder) => void;
   onMove: (folder: ArchiveFolder) => void;
+  onShare: (folder: ArchiveFolder) => void;
+  onDelete: (folder: ArchiveFolder) => void;
 }
 
 export function FolderActions({
@@ -30,9 +35,13 @@ export function FolderActions({
   rootFolderId,
   onRename,
   onMove,
+  onShare,
+  onDelete,
 }: FolderActionsProps) {
   const { user } = useAuth();
   const canUpdateFolders = usePermission(ACTIONS.ARCHIVE_UPDATE_FOLDERS);
+  const canDeleteFolders = usePermission(ACTIONS.ARCHIVE_DELETE_FOLDERS);
+  const canCreateShare = usePermission(ACTIONS.SHARED_LINKS_CREATE);
 
   const isSuperAdmin = Boolean(user?.isSuperAdmin);
   const isRootFolder = folder.parent_id === null;
@@ -41,17 +50,18 @@ export function FolderActions({
     Number(folder.parent_id) === Number(rootFolderId) &&
     folder.department_id !== null;
 
-  // Aligned 1:1 with backend ArchiveFolderAccessGuard:
-  // - Super Admin can rename ANY folder (including Root & Department Main Folders).
-  // - Non-super-admins with archive.update-folders can rename General Folders AND subfolders of their active departments.
+  // Aligned 1:1 with backend ArchiveFolderAccessGuard & SharedLinkAccessGuard:
   const canRename =
     canUpdateFolders &&
     (isSuperAdmin || (!isRootFolder && !isDepartmentMainFolder));
 
-  // - Root Folder and Department Main Folders cannot be moved by anyone.
-  // - Any user with archive.update-folders can move General Folders and subfolders of their active departments.
   const canMove =
     canUpdateFolders && !isRootFolder && !isDepartmentMainFolder;
+
+  const canShare = canCreateShare && !isRootFolder;
+
+  const canDelete =
+    canDeleteFolders && !isRootFolder && !isDepartmentMainFolder;
 
   return (
     <DropdownMenu>
@@ -75,6 +85,16 @@ export function FolderActions({
           </Link>
         </DropdownMenuItem>
 
+        {canShare && (
+          <DropdownMenuItem
+            onClick={() => onShare(folder)}
+            className="gap-2 text-xs font-bold"
+          >
+            <Share2 className="size-3.5 text-muted-foreground" />
+            <span>مشاركة الرابط</span>
+          </DropdownMenuItem>
+        )}
+
         {canRename && (
           <DropdownMenuItem
             onClick={() => onRename(folder)}
@@ -93,6 +113,19 @@ export function FolderActions({
             <FolderInput className="size-3.5 text-muted-foreground" />
             <span>نقل إلى...</span>
           </DropdownMenuItem>
+        )}
+
+        {canDelete && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => onDelete(folder)}
+              className="gap-2 text-xs font-bold text-rose-600 focus:text-rose-600 dark:text-rose-400"
+            >
+              <Trash2 className="size-3.5" />
+              <span>حذف المجلد</span>
+            </DropdownMenuItem>
+          </>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
