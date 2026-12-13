@@ -74,17 +74,12 @@ export function DashboardSideBar() {
           icon: FolderArchive,
         },
         {
-          title: "سلة المحذوفات",
-          path: ROUTES.DASHBOARD.RECYCLE_BIN,
-          icon: Trash2,
-        },
-        {
           title: "الأقسام",
           path: ROUTES.DASHBOARD.DEPARTMENTS,
           icon: Building,
         },
         {
-          title: "الصلاحيات والأدوار",
+          title: "الأدوار والصلاحيات",
           path: ROUTES.DASHBOARD.ROLES,
           icon: ShieldCheck,
         },
@@ -102,6 +97,11 @@ export function DashboardSideBar() {
           title: "سجل النشاط",
           path: ROUTES.DASHBOARD.ACTIVITY_LOGS,
           icon: History,
+        },
+        {
+          title: "سلة المحذوفات",
+          path: ROUTES.DASHBOARD.RECYCLE_BIN,
+          icon: Trash2,
         },
         {
           title: "الإعدادات",
