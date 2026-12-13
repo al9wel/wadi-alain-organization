@@ -9,7 +9,7 @@ export const apiClient = axios.create({
     Accept: "application/json",
     "Content-Type": "application/json",
   },
-  timeout: 15000,
+  timeout: 45000,
 });
 
 // Attach authentication token automatically to outgoing requests
