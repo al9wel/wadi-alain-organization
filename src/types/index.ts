@@ -8,3 +8,4 @@ export * from "./activity-log.types";
 export * from "./setting.types";
 export * from "./archive.types";
 export * from "./recycle-bin.types";
+export * from "./home.types";
