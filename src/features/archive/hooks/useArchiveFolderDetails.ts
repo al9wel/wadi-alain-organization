@@ -13,7 +13,7 @@ export const useArchiveFolderDetails = (
     queryKey: ["archive", "folders", "detail", folderId],
     queryFn: () => archiveApi.getFolderById(folderId as number | string),
     enabled: enabled && canViewArchive && Boolean(folderId),
-    staleTime: 1000 * 60 * 2,
+    staleTime: 0,
     retry: false,
   });
 };

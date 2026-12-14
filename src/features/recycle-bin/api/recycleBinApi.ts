@@ -11,6 +11,7 @@ import type {
   RecycleBinStats,
   RestoreFilesPayload,
   RestoreFoldersPayload,
+  TrashedFolderItem,
   TrashedItem,
 } from "@/types";
 
@@ -31,6 +32,15 @@ export const recycleBinApi = {
     const response = await apiClient.get<ApiResponse<RecycleBinStats>>(
       "/recycle-bin/stats",
       { params: departmentId ? { department_id: departmentId } : undefined }
+    );
+    return response.data;
+  },
+
+  getTrashedFolderById: async (
+    folderId: number | string
+  ): Promise<ApiResponse<TrashedFolderItem>> => {
+    const response = await apiClient.get<ApiResponse<TrashedFolderItem>>(
+      `/recycle-bin/folders/${folderId}`
     );
     return response.data;
   },

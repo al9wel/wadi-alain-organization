@@ -107,8 +107,11 @@ export const useUploadArchiveFiles = () => {
       files.forEach((_, idx) => onFileProgress?.(idx, 100, "done"));
       return confirmRes;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["archive", "folders"] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["archive", "folders"],
+        refetchType: "all",
+      });
     },
   });
 };

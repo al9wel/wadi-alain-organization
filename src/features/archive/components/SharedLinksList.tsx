@@ -3,13 +3,17 @@ import {
   Ban,
   Building2,
   Calendar,
+  Check,
+  Copy,
   Download,
+  ExternalLink,
   Eye,
   FileText,
   Folder,
   Link2,
   Loader2,
   Lock,
+  RefreshCw,
   Search,
   SquarePen,
   User as UserIcon,
@@ -24,8 +28,10 @@ import type {
   SharedLinksFilterParams,
   ShareResourceType,
 } from "@/types";
+import { useCreateSharedLink } from "../hooks/useCreateSharedLink";
 import { useResourceSharedLinks } from "../hooks/useResourceSharedLinks";
 import { useRevokeSharedLink } from "../hooks/useRevokeSharedLink";
+import { resolvePublicShareUrl } from "../utils/fileHelpers";
 import { EditSharedLinkDialog } from "./EditSharedLinkDialog";
 import { cn } from "@/lib/utils";
 
@@ -86,7 +92,13 @@ export function SharedLinksList() {
   const [page, setPage] = useState(1);
   const [editingLink, setEditingLink] = useState<SharedLink | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [regeneratingId, setRegeneratingId] = useState<string | null>(null);
+  const [recentShareUrls, setRecentShareUrls] = useState<Record<string, string>>(
+    {}
+  );
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  const canCreate = usePermission(ACTIONS.SHARED_LINKS_CREATE);
   const canUpdate = usePermission(ACTIONS.SHARED_LINKS_UPDATE);
   const canRevoke = usePermission(ACTIONS.SHARED_LINKS_REVOKE);
 
@@ -100,10 +112,59 @@ export function SharedLinksList() {
 
   const { data, isPending, isError, refetch } =
     useResourceSharedLinks(queryParams);
+  const { mutate: createShare } = useCreateSharedLink();
   const { mutate: revokeShare } = useRevokeSharedLink();
 
   const links = data?.data ?? [];
   const meta = data?.meta;
+
+  const handleCopyUrl = async (id: string, url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(id);
+      toast.success("تم نسخ رابط المشاركة إلى الحافظة");
+      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2500);
+    } catch {
+      toast.error("تعذر النسخ التلقائي — يرجى نسخ الرابط يدوياً");
+    }
+  };
+
+  const handleRegenerate = (link: SharedLink) => {
+    setRegeneratingId(link.id);
+    createShare(
+      {
+        resource_type: link.resource_type,
+        resource_id: link.resource_id,
+        title: link.title,
+        duration_hours: 24,
+        allow_view: link.allow_view,
+        allow_download: link.allow_download,
+      },
+      {
+        onSuccess: (res) => {
+          const newLink = res.data;
+          const resolvedUrl = resolvePublicShareUrl(newLink.share_url);
+          if (resolvedUrl) {
+            setRecentShareUrls((prev) => ({
+              ...prev,
+              [newLink.id]: resolvedUrl,
+            }));
+            void navigator.clipboard?.writeText(resolvedUrl).catch(() => {});
+            toast.success(
+              "تم توليد رابط مشاركة جديد ونسخه تلقائياً إلى الحافظة"
+            );
+          } else {
+            toast.success(res.message || "تم توليد رابط مشاركة جديد بنجاح");
+          }
+          setRegeneratingId(null);
+        },
+        onError: (err: Error) => {
+          toast.error(err.message || "تعذر إعادة توليد رابط المشاركة");
+          setRegeneratingId(null);
+        },
+      }
+    );
+  };
 
   const handleRevoke = (link: SharedLink) => {
     setRevokingId(link.id);
@@ -230,6 +291,9 @@ export function SharedLinksList() {
               const statusBadge = getStatusBadge(link.status);
               const isRevoked = link.status === "revoked";
               const isFolder = link.resource_type === "folder";
+              const resolvedShareUrl =
+                recentShareUrls[link.id] ||
+                resolvePublicShareUrl(link.share_url);
 
               return (
                 <div
@@ -323,9 +387,67 @@ export function SharedLinksList() {
                   </div>
 
                   {/* Actions */}
-                  {!isRevoked && (canUpdate || canRevoke) && (
-                    <div className="flex items-center gap-2 shrink-0 justify-end">
-                      {canUpdate && (
+                  {(resolvedShareUrl ||
+                    canCreate ||
+                    (!isRevoked && (canUpdate || canRevoke))) && (
+                    <div className="flex items-center flex-wrap gap-2 shrink-0 justify-end">
+                      {resolvedShareUrl && (
+                        <>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() =>
+                              handleCopyUrl(link.id, resolvedShareUrl)
+                            }
+                            className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs gap-1.5 cursor-pointer"
+                          >
+                            {copiedId === link.id ? (
+                              <>
+                                <Check className="size-3.5" />
+                                <span>تم النسخ</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="size-3.5" />
+                                <span>نسخ الرابط</span>
+                              </>
+                            )}
+                          </Button>
+                          <a
+                            href={resolvedShareUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="فتح الرابط"
+                            className="inline-flex items-center justify-center size-9 rounded-xl border border-border bg-card hover:bg-secondary text-foreground transition-colors"
+                          >
+                            <ExternalLink className="size-3.5" />
+                          </a>
+                        </>
+                      )}
+
+                      {canCreate && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={regeneratingId === link.id}
+                          onClick={() => handleRegenerate(link)}
+                          className="h-9 px-3.5 rounded-xl border-border font-bold text-xs gap-1.5 cursor-pointer"
+                        >
+                          {regeneratingId === link.id ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <RefreshCw className="size-3.5 text-[#cd9933]" />
+                          )}
+                          <span>
+                            {isRevoked || link.status === "expired"
+                              ? "إعادة تفعيل برابط جديد"
+                              : "توليد رابط جديد"}
+                          </span>
+                        </Button>
+                      )}
+
+                      {!isRevoked && canUpdate && (
                         <Button
                           type="button"
                           variant="outline"
@@ -338,7 +460,7 @@ export function SharedLinksList() {
                         </Button>
                       )}
 
-                      {canRevoke && (
+                      {!isRevoked && canRevoke && (
                         <Button
                           type="button"
                           variant="outline"

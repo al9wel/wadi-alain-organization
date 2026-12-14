@@ -90,6 +90,7 @@ export const useDeactivateDepartment = () => {
 
       queryClient.invalidateQueries({ queryKey: ["departments"] });
       queryClient.invalidateQueries({ queryKey: ["departments", "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["archive", "folders"] });
 
       if (confirm) {
         queryClient.invalidateQueries({ queryKey: ["users"] });
