@@ -14,6 +14,6 @@ export const useArchiveFolders = (
     queryKey: ["archive", "folders", params ?? {}],
     queryFn: () => archiveApi.getFolders(params),
     enabled: enabled && canViewArchive,
-    staleTime: 1000 * 60 * 2,
+    staleTime: 0,
   });
 };

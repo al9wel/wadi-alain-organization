@@ -8,6 +8,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { useRecycleBinItems } from "../hooks/useRecycleBinItems";
 import { useRecycleBinStats } from "../hooks/useRecycleBinStats";
 import { RecycleBinStatsCards } from "../components/RecycleBinStatsCards";
+import { RecycleBinAnalyticsRow } from "../components/RecycleBinAnalyticsRow";
 import { EmptyRecycleBinDialog } from "../components/EmptyRecycleBinDialog";
 import { DataTable } from "../components/data-table";
 import { columns } from "../components/columns";
@@ -67,6 +68,8 @@ export function RecycleBinPage() {
       ) : (
         <>
           <RecycleBinStatsCards stats={stats} isPending={isStatsPending} />
+
+          <RecycleBinAnalyticsRow stats={stats} items={items} />
 
           <div className="bg-[var(--feedback-warning-bg)] border border-[var(--feedback-warning-border)]/70 rounded-2xl p-4 flex items-start gap-3 text-[var(--feedback-warning-fg)]">
             <AlertCircle className="size-5 shrink-0 text-[#cd9933] mt-0.5" />

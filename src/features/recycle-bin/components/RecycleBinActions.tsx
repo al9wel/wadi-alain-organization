@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RotateCcw, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ACTIONS } from "@/constants/permissions";
 import { usePermission } from "@/hooks/usePermission";
@@ -9,43 +9,71 @@ import { ForceDeleteItemDialog } from "./ForceDeleteItemDialog";
 
 interface RecycleBinActionsProps {
   item: TrashedItem;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
 }
 
-export function RecycleBinActions({ item }: RecycleBinActionsProps) {
+export function RecycleBinActions({
+  item,
+  isExpanded = false,
+  onToggleExpand,
+}: RecycleBinActionsProps) {
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [forceDeleteOpen, setForceDeleteOpen] = useState(false);
 
   const canRestore = usePermission(ACTIONS.RECYCLE_BIN_RESTORE);
   const canForceDelete = usePermission(ACTIONS.RECYCLE_BIN_FORCE_DELETE);
 
-  if (!canRestore && !canForceDelete) return null;
+  const isFolder = item.item_type === "folder";
+  const hasNestedContents =
+    isFolder &&
+    ((item.trashed_children_count ?? 0) > 0 ||
+      (item.trashed_files_count ?? 0) > 0);
+
+  if (!hasNestedContents && !canRestore && !canForceDelete) return null;
 
   return (
     <>
-      <div className="flex items-center gap-2 shrink-0 justify-end">
+      <div className="flex items-center flex-wrap gap-2 shrink-0 justify-end">
         {canRestore && (
           <Button
             type="button"
-            variant="outline"
             size="sm"
             onClick={() => setRestoreOpen(true)}
-            className="h-9 px-3.5 rounded-xl border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 font-bold text-xs gap-1.5 cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs gap-1.5 cursor-pointer"
           >
             <RotateCcw className="size-3.5" />
-            <span>استعادة</span>
+            <span>{hasNestedContents ? "استعادة مع المحتويات" : "استعادة"}</span>
           </Button>
         )}
 
         {canForceDelete && (
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={() => setForceDeleteOpen(true)}
-            className="h-9 px-3.5 rounded-xl border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold text-xs gap-1.5 cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-[#faebe9] dark:bg-rose-950/50 text-[#8c2a22] dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/70 font-bold text-xs gap-1.5 cursor-pointer"
           >
             <Trash2 className="size-3.5" />
             <span>حذف نهائي</span>
+          </Button>
+        )}
+
+        {hasNestedContents && onToggleExpand && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            title={isExpanded ? "إخفاء المحتويات" : "عرض المحتويات"}
+            onClick={onToggleExpand}
+            className="size-10 rounded-xl border-border bg-card hover:bg-secondary cursor-pointer shrink-0"
+          >
+            {isExpanded ? (
+              <ChevronUp className="size-4" />
+            ) : (
+              <ChevronDown className="size-4" />
+            )}
           </Button>
         )}
       </div>

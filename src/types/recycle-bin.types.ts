@@ -24,6 +24,8 @@ export interface TrashedFolderItem {
   deleted_with_parent: boolean;
   trashed_children_count?: number;
   trashed_files_count?: number;
+  children?: TrashedFolderItem[];
+  files?: TrashedFileItem[];
   deleted_at?: string | null;
   created_at?: string | null;
   updated_at?: string | null;

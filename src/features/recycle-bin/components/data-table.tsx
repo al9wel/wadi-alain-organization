@@ -19,6 +19,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { RecycleBinStats, TrashedItem } from "@/types";
+import { RecycleBinActions } from "./RecycleBinActions";
+import { TrashedFolderInlineContents } from "./TrashedFolderInlineContents";
 import { cn } from "@/lib/utils";
 
 interface DataTableProps<TData extends TrashedItem, TValue> {
@@ -35,6 +37,17 @@ export function DataTable<TData extends TrashedItem, TValue>({
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
   );
+  const [expandedFolderIds, setExpandedFolderIds] = React.useState<number[]>(
+    []
+  );
+
+  const toggleFolderExpand = (folderId: number) => {
+    setExpandedFolderIds((prev) =>
+      prev.includes(folderId)
+        ? prev.filter((id) => id !== folderId)
+        : [...prev, folderId]
+    );
+  };
 
   const table = useReactTable({
     data,
@@ -125,29 +138,43 @@ export function DataTable<TData extends TrashedItem, TValue>({
         </div>
       </div>
 
-      {/* Card Rows List */}
+      {/* Card Rows List (with Figma-aligned inline expandable folder contents) */}
       <div className="px-4 sm:px-6 pb-5 pt-1 space-y-3">
         {table.getRowModel().rows.length ? (
           table.getRowModel().rows.map((row) => {
+            const item = row.original;
+            const isFolder = item.item_type === "folder";
+            const isExpanded = isFolder && expandedFolderIds.includes(item.id);
             const nameCell = row
               .getVisibleCells()
               .find((c) => c.column.id === "name");
-            const actionsCell = row
-              .getVisibleCells()
-              .find((c) => c.column.id === "actions");
 
             return (
               <div
-                key={`${row.original.item_type}-${row.original.id}`}
-                className="rounded-[20px] border border-border bg-card hover:border-[#c8c5ba] dark:hover:border-border hover:shadow-xs px-4 py-4 sm:px-5 sm:py-4 transition-all duration-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+                key={`${item.item_type}-${item.id}`}
+                className={cn(
+                  "rounded-3xl border overflow-hidden transition-all duration-200",
+                  isExpanded
+                    ? "border-[1.5px] border-[#cd9933] bg-[#f8f7f2] dark:bg-card shadow-xs"
+                    : "border-border bg-card hover:border-[#c8c5ba] dark:hover:border-border hover:shadow-xs"
+                )}
               >
-                {nameCell &&
-                  flexRender(nameCell.column.columnDef.cell, nameCell.getContext())}
-                {actionsCell &&
-                  flexRender(
-                    actionsCell.column.columnDef.cell,
-                    actionsCell.getContext()
-                  )}
+                <div className="px-4 py-4 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                  {nameCell &&
+                    flexRender(
+                      nameCell.column.columnDef.cell,
+                      nameCell.getContext()
+                    )}
+                  <RecycleBinActions
+                    item={item}
+                    isExpanded={isExpanded}
+                    onToggleExpand={
+                      isFolder ? () => toggleFolderExpand(item.id) : undefined
+                    }
+                  />
+                </div>
+
+                {isExpanded && <TrashedFolderInlineContents folder={item} />}
               </div>
             );
           })
