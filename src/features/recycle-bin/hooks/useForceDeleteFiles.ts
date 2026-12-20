@@ -18,6 +18,7 @@ export const useForceDeleteFiles = () => {
       return recycleBinApi.forceDeleteFiles(payload);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["recycle-bin"] });
     },
   });

@@ -18,6 +18,7 @@ export const useDeleteArchiveFolders = () => {
       return archiveApi.deleteFolders(payload);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["archive", "folders"] });
       queryClient.invalidateQueries({ queryKey: ["archive", "shares"] });
       queryClient.invalidateQueries({ queryKey: ["recycle-bin"] });

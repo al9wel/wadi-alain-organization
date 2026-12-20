@@ -26,10 +26,16 @@ import type { ActivityLogUiPeriod } from "@/types";
 
 export const ActivityLogsPage = () => {
   const [period, setPeriod] = useState<ActivityLogUiPeriod>("all");
+  const [page, setPage] = useState(1);
 
-  const { data, isPending, isError, refetch } = useActivityLogs(period);
+  const { data, isPending, isFetching, isError, refetch } = useActivityLogs(
+    period,
+    page,
+    10
+  );
   const { data: statsData, isPending: isStatsPending } = useActivityLogStats();
-  const { data: weeklyData, isPending: isWeeklyPending } = useWeeklyActivityLogStats();
+  const { data: weeklyData, isPending: isWeeklyPending } =
+    useWeeklyActivityLogStats();
   const { data: userStatsData } = useUserStats();
   const canView = usePermission(ACTIONS.ACTIVITY_LOGS_VIEW);
   const canViewStats = usePermission(ACTIONS.ACTIVITY_LOGS_VIEW_STATS);
@@ -39,6 +45,11 @@ export const ActivityLogsPage = () => {
   if (isError) {
     return <ErrorState onRetry={() => refetch()} />;
   }
+
+  const handlePeriodChange = (val: string) => {
+    setPeriod(val as ActivityLogUiPeriod);
+    setPage(1);
+  };
 
   const stats = statsData?.data;
   const weeklyStats = weeklyData?.data?.weekly_activity_statistics;
@@ -68,11 +79,7 @@ export const ActivityLogsPage = () => {
           </p>
         </div>
 
-        <Select
-          dir="rtl"
-          value={period}
-          onValueChange={(val) => setPeriod(val as ActivityLogUiPeriod)}
-        >
+        <Select dir="rtl" value={period} onValueChange={handlePeriodChange}>
           <SelectTrigger className="h-11 w-[160px] rounded-xl bg-card border-border px-3.5 text-xs font-bold gap-2 self-start sm:self-auto">
             <div className="flex items-center gap-2 truncate">
               <Calendar className="size-4 text-muted-foreground shrink-0" />
@@ -88,7 +95,7 @@ export const ActivityLogsPage = () => {
         </Select>
       </div>
 
-      {isPending ? (
+      {isPending && !data ? (
         <div className="flex flex-col h-[300px] items-center justify-center space-y-4">
           <Loader2 className="animate-spin text-primary" size={32} />
           <p className="text-muted-foreground animate-pulse text-sm">
@@ -102,6 +109,8 @@ export const ActivityLogsPage = () => {
               stats={stats}
               weeklyStats={weeklyStats}
               activeUsersCount={activeUsersCount}
+              period={period}
+              periodTotal={data?.meta?.total}
               fallbackTotal={data?.data?.length ?? 0}
               isPending={isStatsPending || isWeeklyPending}
             />
@@ -111,6 +120,10 @@ export const ActivityLogsPage = () => {
             columns={columns}
             data={data?.data || []}
             events={data?.meta?.events}
+            meta={data?.meta}
+            page={page}
+            onPageChange={setPage}
+            isFetching={isFetching}
           />
         </>
       )}

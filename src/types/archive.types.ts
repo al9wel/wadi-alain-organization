@@ -44,6 +44,8 @@ export interface ArchiveFile {
   storage_key: string;
   thumbnail_key?: string | null;
   folder_id: number;
+  path?: string;
+  folder_path?: string;
   folder?: ArchiveFileFolderRef | null;
   uploader?: ArchiveFileUploader | null;
   thumbnail_url?: string | null;
@@ -120,6 +122,7 @@ export interface ArchiveFolder {
   name: string;
   parent_id: number | null;
   department_id: number | null;
+  path?: string;
   s3_path?: string;
   department?: ArchiveFolderDepartment | null;
   creator?: ArchiveFolderCreator | null;
@@ -149,6 +152,16 @@ export interface ArchiveFolderFilterParams {
   department_id?: number;
   search?: string;
   all_levels?: boolean;
+  page?: number;
+  per_page?: number;
+}
+
+export interface ArchiveFileFilterParams {
+  folder_id?: number;
+  department_id?: number;
+  status?: "pending" | "uploading" | "uploaded" | "failed";
+  extension?: string;
+  search?: string;
   page?: number;
   per_page?: number;
 }

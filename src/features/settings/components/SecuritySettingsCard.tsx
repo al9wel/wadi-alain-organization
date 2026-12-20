@@ -233,7 +233,7 @@ export function SecuritySettingsCard({
       </div>
 
       {/* Row 4: login_lockout_minutes (REAL backend setting) */}
-      <div className="py-4 border-t border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pt-4 border-t border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1 text-right">
           <p className="text-sm font-extrabold text-foreground">
             مدة إقفال تسجيل الدخول
@@ -260,62 +260,6 @@ export function SecuritySettingsCard({
                   {formatMinutesLabel(mins)}
                 </SelectItem>
               ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      {/* Row 5: Share link expiry (Figma 299:12934 — pending backend support) */}
-      <div className="py-4 border-t border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 opacity-70">
-        <div className="space-y-1 text-right">
-          <div className="flex items-center gap-2">
-            <p className="text-sm font-extrabold text-foreground">
-              صلاحية مشاركة الرابط
-            </p>
-            <span className="px-2 py-0.5 rounded-full bg-surface-alt border border-border text-[10px] font-bold text-muted-foreground">
-              قريباً
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            مدة بقاء رابط الملفات عامة بعد عمل مشاركة لرابط الملف
-          </p>
-        </div>
-
-        <div className="w-full sm:w-[210px] shrink-0">
-          <Select value="3" disabled>
-            <SelectTrigger className="h-10 rounded-xl bg-surface-alt/50 border-border text-sm font-bold">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent dir="rtl">
-              <SelectItem value="3">3 أيام</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      {/* Row 6: Session timeout (Figma 299:13569 — pending backend support) */}
-      <div className="pt-4 border-t border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 opacity-70">
-        <div className="space-y-1 text-right">
-          <div className="flex items-center gap-2">
-            <p className="text-sm font-extrabold text-foreground">
-              مهلة انتهاء الجلسة
-            </p>
-            <span className="px-2 py-0.5 rounded-full bg-surface-alt border border-border text-[10px] font-bold text-muted-foreground">
-              قريباً
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            تسجيل الخروج تلقائياً بعد فترة عدم نشاط
-          </p>
-        </div>
-
-        <div className="w-full sm:w-[210px] shrink-0">
-          <Select value="30" disabled>
-            <SelectTrigger className="h-10 rounded-xl bg-surface-alt/50 border-border text-sm font-bold">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent dir="rtl">
-              <SelectItem value="30">30 دقيقة</SelectItem>
             </SelectContent>
           </Select>
         </div>

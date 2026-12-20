@@ -50,7 +50,7 @@ export interface ActivityLogPaginatedResponse {
 export type ActivityLogUiPeriod = "all" | "today" | "week" | "month";
 
 export interface ActivityLogFilterParams {
-  period?: "all" | "week" | "month";
+  period?: ActivityLogUiPeriod;
   module?: string;
   event?: string;
   subject_id?: number;

@@ -24,6 +24,7 @@ export const useUpdateSharedLink = () => {
       return archiveApi.updateSharedLink(shareUuid, payload);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["archive", "shares"] });
     },
   });

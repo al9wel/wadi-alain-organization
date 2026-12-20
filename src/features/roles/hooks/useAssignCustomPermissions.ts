@@ -16,6 +16,7 @@ export const useAssignCustomPermissions = () => {
       return roleApi.assignCustomPermissions(payload);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["roles"] });
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },

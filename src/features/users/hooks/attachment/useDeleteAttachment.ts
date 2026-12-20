@@ -21,6 +21,7 @@ export const useDeleteAttachment = () => {
       return attachmentApi.deleteAttachment(userId, attachmentId);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["user-attachments"] });
       queryClient.invalidateQueries({ queryKey: ["activity-logs"] });
     },

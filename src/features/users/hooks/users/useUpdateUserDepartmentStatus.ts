@@ -67,6 +67,7 @@ export const useUpdateUserDepartmentStatus = () => {
       }
     },
     onSuccess: (response, payload) => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.setQueriesData<PaginatedResponse<BackendUser>>(
         { queryKey: ["users"] },
         (old) => {

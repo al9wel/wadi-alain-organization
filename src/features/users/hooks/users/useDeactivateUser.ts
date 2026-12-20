@@ -60,6 +60,7 @@ export const useDeactivateUser = () => {
       }
     },
     onSuccess: (_response, id) => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.setQueriesData<PaginatedResponse<BackendUser>>(
         { queryKey: ["users"] },
         (old) => {

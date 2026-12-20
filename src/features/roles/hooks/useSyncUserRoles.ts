@@ -22,6 +22,7 @@ export const useSyncUserRoles = () => {
       return roleApi.syncUserRoles(userId, payload);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["roles"] });
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },

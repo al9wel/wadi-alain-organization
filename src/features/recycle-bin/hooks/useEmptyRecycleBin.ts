@@ -17,6 +17,7 @@ export const useEmptyRecycleBin = () => {
       return recycleBinApi.empty();
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["recycle-bin"] });
     },
   });

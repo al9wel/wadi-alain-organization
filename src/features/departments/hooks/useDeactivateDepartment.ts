@@ -73,6 +73,7 @@ export const useDeactivateDepartment = () => {
       }
     },
     onSuccess: (_response, { id, confirm }) => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.setQueriesData<PaginatedResponse<Department>>(
         { queryKey: ["departments"] },
         (old) => {

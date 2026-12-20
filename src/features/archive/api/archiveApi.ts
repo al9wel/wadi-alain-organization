@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/api-client";
 import type {
   ApiResponse,
   ArchiveFile,
+  ArchiveFileFilterParams,
   ArchiveFolder,
   ArchiveFolderFilterParams,
   ArchiveFoldersPaginatedResponse,
@@ -43,6 +44,16 @@ export const archiveApi = {
   ): Promise<ApiResponse<ArchiveFolder>> => {
     const response = await apiClient.get<ApiResponse<ArchiveFolder>>(
       `/archive/folders/${id}`
+    );
+    return response.data;
+  },
+
+  getFiles: async (
+    params?: ArchiveFileFilterParams
+  ): Promise<PaginatedResponse<ArchiveFile>> => {
+    const response = await apiClient.get<PaginatedResponse<ArchiveFile>>(
+      "/archive/files",
+      { params }
     );
     return response.data;
   },

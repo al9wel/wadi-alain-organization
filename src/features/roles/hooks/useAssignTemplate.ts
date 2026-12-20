@@ -16,6 +16,7 @@ export const useAssignTemplate = () => {
       return roleApi.assignTemplate(payload);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["roles"] });
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },

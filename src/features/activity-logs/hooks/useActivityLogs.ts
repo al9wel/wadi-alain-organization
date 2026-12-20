@@ -4,31 +4,23 @@ import { usePermission } from "@/hooks/usePermission";
 import { activityLogApi } from "../api/activityLogApi";
 import type { ActivityLogFilterParams, ActivityLogUiPeriod } from "@/types";
 
-function getTodayDateString(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-export const useActivityLogs = (period: ActivityLogUiPeriod = "all") => {
+export const useActivityLogs = (
+  period: ActivityLogUiPeriod = "all",
+  page = 1,
+  perPage = 10
+) => {
   const canViewLogs = usePermission(ACTIONS.ACTIVITY_LOGS_VIEW);
 
   return useQuery({
-    queryKey: ["activity-logs", period],
+    queryKey: ["activity-logs", period, page, perPage],
     enabled: canViewLogs,
+    staleTime: 0,
     queryFn: () => {
-      const params: ActivityLogFilterParams = { per_page: 100 };
-
-      if (period === "today") {
-        const today = getTodayDateString();
-        params.period = "all";
-        params.from_date = today;
-        params.to_date = today;
-      } else {
-        params.period = period;
-      }
+      const params: ActivityLogFilterParams = {
+        period,
+        page,
+        per_page: perPage,
+      };
 
       return activityLogApi.getActivityLogs(params);
     },

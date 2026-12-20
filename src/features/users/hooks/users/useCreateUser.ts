@@ -19,6 +19,7 @@ export const useCreateUser = () => {
       return userApi.createUser(data);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["users"] });
       queryClient.invalidateQueries({ queryKey: ["users", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["departments"] });

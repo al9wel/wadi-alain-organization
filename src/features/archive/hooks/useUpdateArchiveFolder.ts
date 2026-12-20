@@ -24,6 +24,7 @@ export const useUpdateArchiveFolder = () => {
       return archiveApi.updateFolder(id, payload);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["archive", "folders"] });
     },
   });

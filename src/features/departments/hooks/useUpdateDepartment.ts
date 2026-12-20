@@ -16,6 +16,7 @@ export const useUpdateDepartment = () => {
       return departmentApi.updateDepartment(id, data);
     },
     onSuccess: (_response, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["departments"] });
       queryClient.invalidateQueries({ queryKey: ["departments", variables.id] });
       queryClient.invalidateQueries({ queryKey: ["departments", "stats"] });

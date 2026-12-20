@@ -18,6 +18,7 @@ export const useMoveArchiveFiles = () => {
       return archiveApi.moveFiles(payload);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["archive", "folders"] });
     },
   });

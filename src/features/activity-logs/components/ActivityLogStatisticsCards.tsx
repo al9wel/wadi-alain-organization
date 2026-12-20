@@ -1,41 +1,50 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import type { ActivityLogStats, DailyActivityStat, WeeklyActivityStatistics } from "@/types";
+import type {
+  ActivityLogStats,
+  ActivityLogUiPeriod,
+  DailyActivityStat,
+  WeeklyActivityStatistics,
+} from "@/types";
 
 interface ActivityLogStatisticsCardsProps {
   stats?: ActivityLogStats;
   weeklyStats?: WeeklyActivityStatistics;
   activeUsersCount?: number;
+  period: ActivityLogUiPeriod;
+  periodTotal?: number;
   fallbackTotal?: number;
   isPending?: boolean;
 }
 
 const DEFAULT_DAYS: DailyActivityStat[] = [
-  { day: "الأحد", date: "1", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
-  { day: "الإثنين", date: "2", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
-  { day: "الثلاثاء", date: "3", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
-  { day: "الأربعاء", date: "4", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
-  { day: "الخميس", date: "5", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
+  { day: "السبت", date: "", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
+  { day: "الأحد", date: "", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
+  { day: "الاثنين", date: "", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
+  { day: "الثلاثاء", date: "", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
+  { day: "الأربعاء", date: "", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
+  { day: "الخميس", date: "", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
+  { day: "الجمعة", date: "", created: 0, updated: 0, deleted: 0, activated: 0, deactivated: 0, total: 0 },
 ];
 
-function selectDisplayDays(days?: DailyActivityStat[]): DailyActivityStat[] {
-  if (!days || days.length === 0) return DEFAULT_DAYS;
-  if (days.length <= 5) return days;
+const PERIOD_BADGE_LABELS: Record<ActivityLogUiPeriod, string> = {
+  all: "كل الأوقات",
+  today: "اليوم",
+  week: "آخر 7 أيام",
+  month: "آخر 30 يوماً",
+};
 
-  // Backend week starts Saturday (0) -> Friday (6).
-  // If Saturday (0) or Friday (6) has logs, take the 5 most recent/active days; otherwise Sunday..Thursday (1..5) matching Figma.
-  const satHasLogs = (days[0]?.total ?? 0) > 0;
-  const friHasLogs = (days[6]?.total ?? 0) > 0;
+function getTodayDateString(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
-  if (!satHasLogs && !friHasLogs) {
-    return days.slice(1, 6);
-  }
-
-  if (friHasLogs) {
-    return days.slice(2, 7);
-  }
-
-  return days.slice(0, 5);
+function formatShortDate(dateStr?: string): string {
+  if (!dateStr || dateStr.length < 10) return "";
+  return `${dateStr.slice(5, 7)}/${dateStr.slice(8, 10)}`;
 }
 
 function buildAxisTicks(maxVal: number, fallbackTop: number): number[] {
@@ -54,21 +63,23 @@ function buildSmoothAreaPaths(values: number[], width = 240, height = 116) {
   const topPad = 10;
   const bottomPad = 6;
   const usableHeight = height - topPad - bottomPad;
+  const count = values.length;
 
-  // In RTL visual order, day[0] is on the right (x = width) and day[last] is on the left (x = 0)
+  if (count === 0) {
+    return { linePath: "", areaPath: "" };
+  }
+
+  // In RTL flex order, index 0 (السبت) is rightmost and index n-1 (الجمعة) is leftmost.
+  // Align each point with the horizontal center of its matching label column.
   const points = values.map((v, idx) => {
-    const ratioX = values.length > 1 ? 1 - idx / (values.length - 1) : 0.5;
-    const x = Math.round(ratioX * width * 10) / 10;
+    const x = Math.round((width - ((idx + 0.5) / count) * width) * 10) / 10;
     const y =
       Math.round((topPad + usableHeight - (v / max) * usableHeight) * 10) / 10;
     return { x, y };
   });
 
-  // Sort left-to-right for clean SVG bezier curve generation
+  // Sort left-to-right only for smooth SVG bezier generation, preserving exact (x, y) pairs.
   const ordered = [...points].sort((a, b) => a.x - b.x);
-  if (ordered.length === 0) {
-    return { linePath: "", areaPath: "" };
-  }
 
   let linePath = `M ${ordered[0].x} ${ordered[0].y}`;
   for (let i = 0; i < ordered.length - 1; i++) {
@@ -86,51 +97,46 @@ export function ActivityLogStatisticsCards({
   stats,
   weeklyStats,
   activeUsersCount = 0,
+  period,
+  periodTotal,
   fallbackTotal = 0,
   isPending = false,
 }: ActivityLogStatisticsCardsProps) {
-  const displayDays = selectDisplayDays(weeklyStats?.days);
+  const displayDays =
+    weeklyStats?.days && weeklyStats.days.length > 0
+      ? weeklyStats.days
+      : DEFAULT_DAYS;
+  const todayStr = getTodayDateString();
 
-  const totalLogs = stats?.total_logs ?? fallbackTotal;
+  // Sync Card 1 KPI directly with selected period
+  const displayTotal =
+    period === "today"
+      ? (stats?.today_logs ?? periodTotal ?? fallbackTotal)
+      : period === "all"
+        ? (stats?.total_logs ?? periodTotal ?? fallbackTotal)
+        : (periodTotal ?? stats?.total_logs ?? fallbackTotal);
+
   const todayLogs = stats?.today_logs ?? 0;
 
   // Daily totals for Card 1 (Bar Chart)
   const dailyTotals = displayDays.map((d) => d.total);
   const maxDailyTotal = Math.max(...dailyTotals, 0);
   const peakDayIndex =
-    maxDailyTotal > 0 ? dailyTotals.findIndex((v) => v === maxDailyTotal) : 2;
-  const totalTicks = buildAxisTicks(maxDailyTotal, 40);
+    maxDailyTotal > 0 ? dailyTotals.findIndex((v) => v === maxDailyTotal) : -1;
+  const totalTicks = buildAxisTicks(maxDailyTotal, 20);
 
-  // Cumulative / active trend for Card 2 (Navy Area Chart)
+  // Real mutation counts for Card 2 (Navy Area Chart) — no fabricated numbers
   const mutationCounts = displayDays.map(
     (d) => d.created + d.updated + d.activated + d.deactivated
   );
-  const hasMutations = mutationCounts.some((v) => v > 0);
-  const card2Series = hasMutations
-    ? mutationCounts
-    : activeUsersCount > 0
-      ? [
-          Math.max(1, Math.round(activeUsersCount * 0.65)),
-          Math.max(1, Math.round(activeUsersCount * 0.8)),
-          Math.max(1, Math.round(activeUsersCount * 0.72)),
-          Math.max(1, Math.round(activeUsersCount * 0.9)),
-          activeUsersCount,
-        ]
-      : [0, 0, 0, 0, 0];
-  const card2Max = Math.max(...card2Series, activeUsersCount, 0);
+  const card2Max = Math.max(...mutationCounts, 0);
   const card2Ticks = buildAxisTicks(card2Max, 20);
-  const navyPaths = buildSmoothAreaPaths(card2Series);
+  const navyPaths = buildSmoothAreaPaths(mutationCounts);
 
   // Daily events trend for Card 3 (Gold Area Chart)
-  const hasDailyTotals = dailyTotals.some((v) => v > 0);
-  const card3Series = hasDailyTotals
-    ? dailyTotals
-    : todayLogs > 0
-      ? [0, 0, 0, Math.max(0, Math.floor(todayLogs / 2)), todayLogs]
-      : [0, 0, 0, 0, 0];
-  const card3Max = Math.max(...card3Series, todayLogs, 0);
+  const card3Max = Math.max(...dailyTotals, 0);
   const card3Ticks = buildAxisTicks(card3Max, 20);
-  const goldPaths = buildSmoothAreaPaths(card3Series);
+  const goldPaths = buildSmoothAreaPaths(dailyTotals);
 
   return (
     <section className="space-y-4" dir="rtl">
@@ -152,13 +158,13 @@ export function ActivityLogStatisticsCards({
                 <Skeleton className="h-9 w-20 rounded-xl" />
               ) : (
                 <p className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-                  {totalLogs.toLocaleString("en-US")}
+                  {displayTotal.toLocaleString("en-US")}
                 </p>
               )}
             </div>
 
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--feedback-success-bg)] text-[var(--feedback-success-fg)] px-3 py-1 text-[11px] font-bold shrink-0">
-              شهرياً
+              {PERIOD_BADGE_LABELS[period]}
             </span>
           </div>
 
@@ -172,7 +178,7 @@ export function ActivityLogStatisticsCards({
               </div>
 
               {/* Plot Area */}
-              <div className="relative flex-1 flex items-end justify-between px-2 pt-3">
+              <div className="relative flex-1 flex items-end justify-between px-1 pt-3 gap-1">
                 {/* Subtle Grid Lines */}
                 <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
                   {[0, 1, 2, 3, 4].map((line) => (
@@ -185,22 +191,33 @@ export function ActivityLogStatisticsCards({
                   const heightPercent =
                     dayItem.total > 0
                       ? Math.max(14, Math.min(100, Math.round((dayItem.total / topTick) * 100)))
-                      : 8;
+                      : 6;
+                  const isToday = dayItem.date === todayStr;
                   const isPeak = idx === peakDayIndex && dayItem.total > 0;
+                  const isEmphasized =
+                    period === "today"
+                      ? isToday && dayItem.total > 0
+                      : (isToday && dayItem.total > 0) || isPeak;
+                  const barColor =
+                    dayItem.total <= 0
+                      ? "bg-[#e2e2ea] dark:bg-muted/60"
+                      : isEmphasized
+                        ? "bg-primary shadow-xs"
+                        : period === "today"
+                          ? "bg-primary/25 hover:bg-primary/50"
+                          : "bg-primary/55 hover:bg-primary/80";
 
                   return (
                     <div
-                      key={`${dayItem.day}-${idx}`}
+                      key={`${dayItem.date || dayItem.day}-${idx}`}
                       className="relative z-10 flex flex-col items-center justify-end h-full flex-1"
-                      title={`${dayItem.day}: ${dayItem.total} عملية`}
+                      title={`${dayItem.day}${dayItem.date ? ` (${dayItem.date})` : ""}: ${dayItem.total} عملية`}
                     >
                       <div
                         style={{ height: `${heightPercent}%` }}
                         className={cn(
-                          "w-6 sm:w-7 rounded-t-lg transition-all duration-300",
-                          isPeak
-                            ? "bg-primary shadow-xs"
-                            : "bg-[#e2e2ea] dark:bg-muted/80 hover:bg-primary/40"
+                          "w-full max-w-[26px] rounded-t-lg transition-all duration-300",
+                          barColor
                         )}
                       />
                     </div>
@@ -209,18 +226,33 @@ export function ActivityLogStatisticsCards({
               </div>
             </div>
 
-            {/* X Axis Labels */}
-            <div className="flex items-center justify-between pr-10 pl-2 text-[11px] font-bold text-muted-foreground">
-              {displayDays.map((d, idx) => (
-                <span key={`${d.day}-${idx}`} className="flex-1 text-center truncate">
-                  {d.day}
-                </span>
-              ))}
+            {/* X Axis Labels (all 7 days + short date) */}
+            <div className="flex items-start justify-between pr-10 pl-1 gap-1 text-[10px] font-bold text-muted-foreground">
+              {displayDays.map((d, idx) => {
+                const isToday = d.date === todayStr;
+                return (
+                  <div
+                    key={`${d.date || d.day}-${idx}`}
+                    className={cn(
+                      "flex-1 text-center truncate leading-tight",
+                      isToday && "text-primary font-extrabold"
+                    )}
+                    title={d.date ? `${d.day} ${d.date}` : d.day}
+                  >
+                    <div className="truncate">{d.day}</div>
+                    {d.date && (
+                      <div className="text-[9px] opacity-75 font-medium">
+                        {formatShortDate(d.date)}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Card 2: المستخدمون النشطون (Navy Area Chart) */}
+        {/* Card 2: المستخدمون النشطون (Navy Area Chart — real mutations) */}
         <div className="bg-card border border-border rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1 text-right">
@@ -237,7 +269,7 @@ export function ActivityLogStatisticsCards({
             </div>
 
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--feedback-success-bg)] text-[var(--feedback-success-fg)] px-3 py-1 text-[11px] font-bold shrink-0">
-              أسبوعياً
+              تغييرات الأسبوع
             </span>
           </div>
 
@@ -284,12 +316,27 @@ export function ActivityLogStatisticsCards({
               </div>
             </div>
 
-            <div className="flex items-center justify-between pr-10 pl-1 text-[11px] font-bold text-muted-foreground">
-              {displayDays.map((d, idx) => (
-                <span key={`${d.day}-${idx}`} className="flex-1 text-center truncate">
-                  {d.day}
-                </span>
-              ))}
+            <div className="flex items-start justify-between pr-10 pl-1 gap-1 text-[10px] font-bold text-muted-foreground">
+              {displayDays.map((d, idx) => {
+                const isToday = d.date === todayStr;
+                return (
+                  <div
+                    key={`${d.date || d.day}-${idx}`}
+                    className={cn(
+                      "flex-1 text-center truncate leading-tight",
+                      isToday && "text-primary font-extrabold"
+                    )}
+                    title={d.date ? `${d.day} ${d.date}` : d.day}
+                  >
+                    <div className="truncate">{d.day}</div>
+                    {d.date && (
+                      <div className="text-[9px] opacity-75 font-medium">
+                        {formatShortDate(d.date)}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -311,7 +358,7 @@ export function ActivityLogStatisticsCards({
             </div>
 
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--feedback-success-bg)] text-[var(--feedback-success-fg)] px-3 py-1 text-[11px] font-bold shrink-0">
-              الأسبوع الحالي
+              {period === "today" ? "اليوم" : "الأسبوع الحالي"}
             </span>
           </div>
 
@@ -358,12 +405,27 @@ export function ActivityLogStatisticsCards({
               </div>
             </div>
 
-            <div className="flex items-center justify-between pr-10 pl-1 text-[11px] font-bold text-muted-foreground">
-              {displayDays.map((d, idx) => (
-                <span key={`${d.day}-${idx}`} className="flex-1 text-center truncate">
-                  {d.day}
-                </span>
-              ))}
+            <div className="flex items-start justify-between pr-10 pl-1 gap-1 text-[10px] font-bold text-muted-foreground">
+              {displayDays.map((d, idx) => {
+                const isToday = d.date === todayStr;
+                return (
+                  <div
+                    key={`${d.date || d.day}-${idx}`}
+                    className={cn(
+                      "flex-1 text-center truncate leading-tight",
+                      isToday && "text-primary font-extrabold"
+                    )}
+                    title={d.date ? `${d.day} ${d.date}` : d.day}
+                  >
+                    <div className="truncate">{d.day}</div>
+                    {d.date && (
+                      <div className="text-[9px] opacity-75 font-medium">
+                        {formatShortDate(d.date)}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
