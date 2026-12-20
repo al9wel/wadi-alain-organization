@@ -18,6 +18,7 @@ export const useCreateArchiveFolder = () => {
       return archiveApi.createFolder(payload);
     },
     onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       await queryClient.invalidateQueries({
         queryKey: ["archive", "folders"],
         refetchType: "all",

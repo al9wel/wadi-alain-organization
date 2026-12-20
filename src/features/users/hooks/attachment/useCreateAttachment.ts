@@ -15,6 +15,7 @@ export const useCreateAttachment = () => {
       return attachmentApi.createAttachment(userId, data);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["user-attachments"] });
       queryClient.invalidateQueries({ queryKey: ["activity-logs"] });
     },

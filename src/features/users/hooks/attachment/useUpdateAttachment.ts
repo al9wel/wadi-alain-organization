@@ -23,6 +23,7 @@ export const useUpdateAttachment = () => {
       return attachmentApi.updateAttachment(userId, attachmentId, data);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["user-attachments"] });
       queryClient.invalidateQueries({ queryKey: ["activity-logs"] });
     },

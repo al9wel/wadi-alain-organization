@@ -17,6 +17,7 @@ export const useRevokeSharedLink = () => {
       return archiveApi.revokeSharedLink(shareUuid);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["archive", "shares"] });
     },
   });

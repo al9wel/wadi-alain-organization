@@ -18,6 +18,7 @@ export const useUpdateSettings = () => {
       return settingsApi.updateSettings(payload);
     },
     onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       if (response.data) {
         queryClient.setQueryData<ApiResponse<SystemSettings>>(
           ["settings"],

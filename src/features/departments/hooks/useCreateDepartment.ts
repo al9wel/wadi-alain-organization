@@ -16,6 +16,7 @@ export const useCreateDepartment = () => {
       return departmentApi.createDepartment(data);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["departments"] });
       queryClient.invalidateQueries({ queryKey: ["departments", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["archive", "folders"] });

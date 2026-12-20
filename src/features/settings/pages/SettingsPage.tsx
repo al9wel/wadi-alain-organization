@@ -10,10 +10,8 @@ import ErrorState from "@/app/pages/ErrorState";
 import type { SystemSettings, UpdateSystemSettingsPayload } from "@/types";
 import { useSettings } from "../hooks/useSettings";
 import { useUpdateSettings } from "../hooks/useUpdateSettings";
-import { OrganizationSettingsCard } from "../components/OrganizationSettingsCard";
 import { AppearanceLanguageCard } from "../components/AppearanceLanguageCard";
 import { SecuritySettingsCard } from "../components/SecuritySettingsCard";
-import { BackupSettingsCard } from "../components/BackupSettingsCard";
 
 const DEFAULT_SETTINGS: SystemSettings = {
   password_min_length: 8,
@@ -115,7 +113,7 @@ export function SettingsPage() {
             الإعدادات
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            تحكّم كامل في المؤسسة واللغة والمظهر والتخزين والأمان
+            تحكّم كامل في اللغة والمظهر والأمان
           </p>
         </div>
 
@@ -154,22 +152,16 @@ export function SettingsPage() {
         )}
       </div>
 
-      {/* Card 1: Organization Info (Figma 299:12801) */}
-      <OrganizationSettingsCard disabled={!canUpdateSettings || isSaving} />
-
-      {/* Card 2: System Language & Appearance Theme (Figma 299:12835) */}
+      {/* Card 1: System Language & Appearance Theme (Figma 299:12835) */}
       <AppearanceLanguageCard />
 
-      {/* Card 3: Security & Attachments Toggle (Figma 299:12917 — real backend settings) */}
+      {/* Card 2: Security & Attachments Toggle (Figma 299:12917 — real backend settings) */}
       <SecuritySettingsCard
         values={currentValues}
         onChange={handleFieldChange}
         canUpdate={canUpdateSettings}
         isSaving={isSaving}
       />
-
-      {/* Card 4: Backup (Figma 299:12987) */}
-      <BackupSettingsCard />
     </div>
   );
 }

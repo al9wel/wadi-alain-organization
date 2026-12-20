@@ -15,6 +15,7 @@ export const useDeleteRole = () => {
       return roleApi.deleteRole(id, confirm);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["roles"] });
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },

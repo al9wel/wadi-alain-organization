@@ -1,17 +1,12 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Calendar, Search, ShieldCheck } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Calendar, ShieldCheck } from "lucide-react";
+import { ArchiveSearchInput } from "@/features/archive/components/ArchiveSearchInput";
 import { ACTIONS } from "@/constants/permissions";
-import { ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
 
 export function HomeWelcomeBanner() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const canViewArchive = usePermission(ACTIONS.ARCHIVE_VIEW);
-  const [query, setQuery] = useState("");
 
   const todayFormatted = new Date().toLocaleDateString("ar-YE", {
     year: "numeric",
@@ -19,21 +14,17 @@ export function HomeWelcomeBanner() {
     day: "numeric",
   });
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canViewArchive) return;
-    navigate(ROUTES.DASHBOARD.ARCHIVE);
-  };
-
   return (
     <div
-      className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#020066] via-[#0c1180] to-[#1a2299] text-white dark:from-[#d4a30e] dark:via-[#f2be1a] dark:to-[#f5c62c] dark:text-[#141416] p-6 sm:p-7 shadow-sm"
+      className="relative rounded-3xl bg-gradient-to-l from-[#020066] via-[#0c1180] to-[#1a2299] text-white dark:from-[#d4a30e] dark:via-[#f2be1a] dark:to-[#f5c62c] dark:text-[#141416] p-6 sm:p-7 shadow-sm"
       dir="rtl"
     >
-      {/* Decorative Concentric Circles matching Figma (139:11904) */}
-      <div className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full border border-white/10 bg-white/[0.03] dark:border-[#141416]/12 dark:bg-[#141416]/[0.05]" />
-      <div className="pointer-events-none absolute -left-40 -top-40 size-[420px] rounded-full border border-white/10 dark:border-[#141416]/10" />
-      <div className="pointer-events-none absolute -left-56 -top-56 size-[560px] rounded-full border border-white/[0.06] dark:border-[#141416]/[0.07]" />
+      {/* Decorative Concentric Circles clipped cleanly without clipping the search dropdown */}
+      <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
+        <div className="absolute -left-24 -top-24 size-72 rounded-full border border-white/10 bg-white/[0.03] dark:border-[#141416]/12 dark:bg-[#141416]/[0.05]" />
+        <div className="absolute -left-40 -top-40 size-[420px] rounded-full border border-white/10 dark:border-[#141416]/10" />
+        <div className="absolute -left-56 -top-56 size-[560px] rounded-full border border-white/[0.06] dark:border-[#141416]/[0.07]" />
+      </div>
 
       <div className="relative z-10 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
@@ -61,15 +52,10 @@ export function HomeWelcomeBanner() {
         </div>
 
         {canViewArchive && (
-          <form onSubmit={handleSearchSubmit} className="relative">
-            <Search className="size-4 absolute right-4 top-1/2 -translate-y-1/2 text-white/70 dark:text-[#141416]/70 pointer-events-none" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="بحث سريع في الأرشيف... اضغط Enter للانتقال للأرشيف"
-              className="h-11 pr-11 pl-4 rounded-2xl bg-white/12 border-white/20 text-white placeholder:text-white/65 focus-visible:ring-[#f5c62c]/60 dark:bg-[#141416]/12 dark:border-[#141416]/20 dark:text-[#141416] dark:placeholder:text-[#141416]/65 dark:focus-visible:ring-[#141416]/40 text-xs sm:text-sm"
-            />
-          </form>
+          <ArchiveSearchInput
+            variant="banner"
+            placeholder="بحث سريع في الأرشيف عن مجلد أو ملف..."
+          />
         )}
       </div>
     </div>

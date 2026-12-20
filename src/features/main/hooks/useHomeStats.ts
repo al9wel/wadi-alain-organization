@@ -5,6 +5,6 @@ export const useHomeStats = () => {
   return useQuery({
     queryKey: ["home", "stats"],
     queryFn: () => homeApi.getOverviewStats(),
-    staleTime: 1000 * 60,
+    staleTime: 0,
   });
 };

@@ -18,6 +18,7 @@ export const useRestoreFolders = () => {
       return recycleBinApi.restoreFolders(payload);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       queryClient.invalidateQueries({ queryKey: ["recycle-bin"] });
       queryClient.invalidateQueries({ queryKey: ["archive", "folders"] });
     },

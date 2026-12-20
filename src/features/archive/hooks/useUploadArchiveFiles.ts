@@ -108,6 +108,7 @@ export const useUploadArchiveFiles = () => {
       return confirmRes;
     },
     onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
       await queryClient.invalidateQueries({
         queryKey: ["archive", "folders"],
         refetchType: "all",
