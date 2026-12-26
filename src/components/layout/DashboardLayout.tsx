@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/features/profile/hooks/useProfile";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 import { normalizeUser } from "@/types";
 import { DashboardSideBar } from "./DashboardSideBar";
 import { DashboardNavbar } from "./DashboardNavbar";
@@ -10,6 +11,8 @@ import { DashboardNavbar } from "./DashboardNavbar";
 export function DashboardLayout() {
   const { user, token, setUser } = useAuth();
   const { data: profileData } = useProfile();
+  // Sync password_min_length into Zustand for users with SETTINGS_VIEW permission
+  useSettings();
 
   useEffect(() => {
     const backendUser = profileData?.data;

@@ -106,30 +106,34 @@ export function ArchiveExplorer({
   );
 
   // Separate accessible folders from locked department folders
+  // Deactivated departments are locked for everyone, including Super Admin
   const accessibleFolders: ArchiveFolder[] = [];
   const lockedDepartments: LockedDepartmentFolder[] = [];
 
   for (const item of sourceFolders) {
     const isDepartmentFolder = item.department_id !== null;
+    const deptId = isDepartmentFolder ? Number(item.department_id) : null;
+    const matchingUserDept =
+      deptId !== null
+        ? userDepartments.find((d) => Number(d.id) === deptId)
+        : undefined;
+    const deptIsActive =
+      item.department?.is_active ?? matchingUserDept?.is_active ?? true;
+    const isDepartmentInactive = isDepartmentFolder && !deptIsActive;
+
     const canOpen =
-      isSuperAdmin ||
-      !isDepartmentFolder ||
-      activeDeptIds.has(Number(item.department_id));
+      !isDepartmentInactive &&
+      (isSuperAdmin ||
+        !isDepartmentFolder ||
+        (deptId !== null && activeDeptIds.has(deptId)));
 
     if (canOpen) {
       accessibleFolders.push(item);
       continue;
     }
 
-    const deptId = Number(item.department_id);
-    const matchingUserDept = userDepartments.find(
-      (d) => Number(d.id) === deptId
-    );
-    const deptIsActive =
-      item.department?.is_active ?? matchingUserDept?.is_active ?? true;
-
     let reason = `ليس لديك صلاحية الوصول إلى مجلد قسم «${item.name}» لأنه لا ينتمي إلى قسمك النشط.`;
-    if (!deptIsActive) {
+    if (isDepartmentInactive) {
       reason = `قسم «${item.name}» موقوف حالياً ولا يمكن الوصول إلى مجلده.`;
     } else if (matchingUserDept && !matchingUserDept.user_is_active) {
       reason = `عضويتك موقوفة في قسم «${item.name}»؛ ليس لديك صلاحية فتح هذا المجلد.`;
