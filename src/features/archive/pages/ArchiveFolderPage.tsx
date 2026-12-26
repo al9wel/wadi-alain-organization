@@ -72,6 +72,40 @@ export function ArchiveFolderPage() {
   }
 
   const folder = data?.data ?? null;
+  const isInactiveDepartmentFolder =
+    folder !== null &&
+    folder.department_id !== null &&
+    folder.department?.is_active === false;
+
+  if (isInactiveDepartmentFolder && folder) {
+    return (
+      <div
+        className="max-w-xl mx-auto my-12 bg-card border border-border rounded-3xl p-8 text-center space-y-4 shadow-xs"
+        dir="rtl"
+      >
+        <div className="size-16 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+          <ShieldAlert className="size-8" />
+        </div>
+        <div className="space-y-1.5">
+          <h2 className="text-xl font-extrabold text-foreground">
+            قسم موقوف حالياً
+          </h2>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            قسم «{folder.department?.name || folder.name}» موقوف حالياً ولا يمكن
+            الدخول إلى مجلده أو رفع ملفات داخله.
+          </p>
+        </div>
+        <Link
+          to={ROUTES.DASHBOARD.ARCHIVE}
+          className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm shadow transition-colors cursor-pointer"
+        >
+          <ArrowRight className="size-4 shrink-0" />
+          <span>العودة إلى الأرشيف</span>
+        </Link>
+      </div>
+    );
+  }
+
   const isRootFolder = Boolean(folder && folder.parent_id === null);
   const breadcrumbs =
     folder?.breadcrumbs && folder.breadcrumbs.length > 0

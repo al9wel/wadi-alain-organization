@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Eye, EyeOff, Loader2, Lock } from "lucide-react";
@@ -13,8 +13,10 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { useSecuritySettings } from "@/hooks/useSecuritySettings";
 import {
-  newPasswordOnlySchema,
+  createNewPasswordOnlySchema,
+  formatPasswordMinChars,
   type NewPasswordOnlyValues,
 } from "../schemas/auth.schemas";
 import { useResetPasswordWithToken } from "../hooks/useResetPasswordWithToken";
@@ -25,15 +27,18 @@ interface ForgotPasswordNewPasswordStepProps {
   onSuccess: () => void;
 }
 
-function getPasswordStrength(password: string): {
+function getPasswordStrength(
+  password: string,
+  minLength: number
+): {
   score: number;
   label: string;
   barClass: string;
 } {
   if (!password) return { score: 0, label: "", barClass: "bg-muted" };
   let score = 0;
-  if (password.length >= 8) score += 1;
-  if (password.length >= 12) score += 1;
+  if (password.length >= minLength) score += 1;
+  if (password.length >= Math.max(12, minLength + 4)) score += 1;
   if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
   if (/[0-9]/.test(password) || /[^A-Za-z0-9]/.test(password)) score += 1;
 
@@ -53,12 +58,19 @@ export function ForgotPasswordNewPasswordStep({
   resetToken,
   onSuccess,
 }: ForgotPasswordNewPasswordStepProps) {
+  const { passwordMinLength } = useSecuritySettings();
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const { mutate: resetPassword, isPending } = useResetPasswordWithToken();
 
+  const schema = useMemo(
+    () => createNewPasswordOnlySchema(passwordMinLength),
+    [passwordMinLength]
+  );
+  const minCharsLabel = formatPasswordMinChars(passwordMinLength);
+
   const form = useForm<NewPasswordOnlyValues>({
-    resolver: zodResolver(newPasswordOnlySchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       new_password: "",
       new_password_confirmation: "",
@@ -67,8 +79,8 @@ export function ForgotPasswordNewPasswordStep({
 
   const passwordValue = form.watch("new_password");
   const confirmValue = form.watch("new_password_confirmation");
-  const strength = getPasswordStrength(passwordValue);
-  const hasMinLength = passwordValue.length >= 8;
+  const strength = getPasswordStrength(passwordValue, passwordMinLength);
+  const hasMinLength = passwordValue.length >= passwordMinLength;
   const passwordsMatch =
     passwordValue.length > 0 && passwordValue === confirmValue;
 
@@ -121,7 +133,7 @@ export function ForgotPasswordNewPasswordStep({
                       {...field}
                       type={showNew ? "text" : "password"}
                       disabled={isPending}
-                      placeholder="أدخل 8 أحرف على الأقل"
+                      placeholder={`أدخل ${minCharsLabel} على الأقل`}
                       dir="ltr"
                       className="h-12 pl-11 pr-11 bg-card border-border rounded-xl text-sm text-right"
                     />
@@ -218,7 +230,7 @@ export function ForgotPasswordNewPasswordStep({
               )}
             >
               <Check className="size-3.5 shrink-0" />
-              <span>تتكون من 8 أحرف على الأقل</span>
+              <span>تتكون من {minCharsLabel} على الأقل</span>
             </div>
             <div
               className={cn(

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock, Mail, Eye, EyeOff, Check, ArrowRight, Loader2 } from "lucide-react";
@@ -14,9 +14,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useAuth } from "@/hooks/useAuth";
+import { useSecuritySettings } from "@/hooks/useSecuritySettings";
 import { toast } from "sonner";
 import {
-  changePasswordSchema,
+  createChangePasswordSchema,
+  formatPasswordMinChars,
   type ChangePasswordFormValues,
 } from "../schemas/auth.schemas";
 import { normalizeUser } from "@/types";
@@ -36,14 +38,20 @@ export function ResetPasswordForm({
 }: ResetPasswordFormProps) {
   const navigate = useNavigate();
   const { setUser, tempUser, clearPendingPasswordChange } = useAuth();
+  const { passwordMinLength } = useSecuritySettings();
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const changePasswordMutation = useChangePassword();
+  const schema = useMemo(
+    () => createChangePasswordSchema(passwordMinLength),
+    [passwordMinLength]
+  );
+  const minCharsLabel = formatPasswordMinChars(passwordMinLength);
 
   const form = useForm<ChangePasswordFormValues>({
-    resolver: zodResolver(changePasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       email: tempUser?.email ?? "",
       current_password: "",
@@ -59,7 +67,7 @@ export function ResetPasswordForm({
     defaultValue: "",
   });
 
-  const hasMinLength = watchedPassword.length >= 8;
+  const hasMinLength = watchedPassword.length >= passwordMinLength;
 
   const onSubmit = (values: ChangePasswordFormValues) => {
     changePasswordMutation.mutate(values, {
@@ -198,7 +206,7 @@ export function ResetPasswordForm({
                       {...field}
                       disabled={changePasswordMutation.isPending}
                       type={showNewPassword ? "text" : "password"}
-                      placeholder="8 أحرف كحد أدنى"
+                      placeholder={`${minCharsLabel} كحد أدنى`}
                       className="h-12 pl-11 pr-11 bg-card border-border rounded-xl text-sm focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary transition-all"
                     />
                     <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">
@@ -242,7 +250,7 @@ export function ResetPasswordForm({
                     : "text-muted-foreground font-medium"
                 }
               >
-                يجب ألا تقل كلمة المرور عن 8 أحرف (يُقبل أي مزيج من الحروف أو الأرقام أو الرموز)
+                يجب ألا تقل كلمة المرور عن {minCharsLabel} (يُقبل أي مزيج من الحروف أو الأرقام أو الرموز)
               </span>
             </div>
           </div>

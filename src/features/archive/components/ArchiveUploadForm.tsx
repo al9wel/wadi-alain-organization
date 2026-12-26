@@ -44,7 +44,12 @@ export function ArchiveUploadForm({
 
   const [selectedFolder, setSelectedFolder] = useState<ArchiveFolder>(() => {
     if (initialFolderId) {
-      return findFolderInTree(rootTree, initialFolderId) ?? rootTree;
+      const found = findFolderInTree(rootTree, initialFolderId);
+      const isInactiveDept =
+        found !== null &&
+        found.department_id !== null &&
+        found.department?.is_active === false;
+      if (found && !isInactiveDept) return found;
     }
     return rootTree;
   });

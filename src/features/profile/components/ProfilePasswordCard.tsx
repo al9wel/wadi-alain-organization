@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Eye, EyeOff, KeyRound, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,39 +13,35 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { useSecuritySettings } from "@/hooks/useSecuritySettings";
+import {
+  createNewPasswordOnlySchema,
+  formatPasswordMinChars,
+  type NewPasswordOnlyValues,
+} from "@/features/auth/schemas/auth.schemas";
 import { useUpdateProfilePassword } from "../hooks/useUpdateProfilePassword";
 
-const updatePasswordSchema = z
-  .object({
-    new_password: z
-      .string()
-      .min(8, "كلمة المرور يجب أن تتكون من 8 أحرف على الأقل")
-      .max(255, "كلمة المرور طويلة جداً"),
-    new_password_confirmation: z
-      .string()
-      .min(1, "يرجى تأكيد كلمة المرور الجديدة"),
-  })
-  .refine((data) => data.new_password === data.new_password_confirmation, {
-    message: "كلمتا المرور غير متطابقتين",
-    path: ["new_password_confirmation"],
-  });
-
-type UpdatePasswordValues = z.infer<typeof updatePasswordSchema>;
-
 export const ProfilePasswordCard = () => {
+  const { passwordMinLength } = useSecuritySettings();
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const { mutate: updatePassword, isPending } = useUpdateProfilePassword();
 
-  const form = useForm<UpdatePasswordValues>({
-    resolver: zodResolver(updatePasswordSchema),
+  const schema = useMemo(
+    () => createNewPasswordOnlySchema(passwordMinLength),
+    [passwordMinLength]
+  );
+  const minCharsLabel = formatPasswordMinChars(passwordMinLength);
+
+  const form = useForm<NewPasswordOnlyValues>({
+    resolver: zodResolver(schema),
     defaultValues: {
       new_password: "",
       new_password_confirmation: "",
     },
   });
 
-  const handleSubmit = (values: UpdatePasswordValues) => {
+  const handleSubmit = (values: NewPasswordOnlyValues) => {
     updatePassword(values, {
       onSuccess: (res) => {
         toast.success(res.message || "تم تغيير كلمة المرور بنجاح");
@@ -100,7 +95,7 @@ export const ProfilePasswordCard = () => {
                         {...field}
                         type={showNew ? "text" : "password"}
                         disabled={isPending}
-                        placeholder="أدخل 8 أحرف على الأقل"
+                        placeholder={`أدخل ${minCharsLabel} على الأقل`}
                         dir="ltr"
                         className="h-11 pl-10 pr-10 text-sm rounded-xl bg-surface-alt/40 border-border text-right"
                       />

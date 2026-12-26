@@ -60,6 +60,7 @@ interface TreeNodeProps {
   currentParentId: number | null;
   isSuperAdmin: boolean;
   activeDepartmentIds: number[];
+  parentDepartmentInactive?: boolean;
   onSelectTarget: (targetFolder: ArchiveFolder) => void;
 }
 
@@ -72,6 +73,7 @@ function FolderTreeNode({
   currentParentId,
   isSuperAdmin,
   activeDepartmentIds,
+  parentDepartmentInactive = false,
   onSelectTarget,
 }: TreeNodeProps) {
   const children = node.children ?? [];
@@ -80,15 +82,20 @@ function FolderTreeNode({
   const isBlockedSubtree = blockedIds.has(Number(node.id));
   const isCurrentParent =
     currentParentId !== null && Number(node.id) === Number(currentParentId);
+  const isInactiveDepartment =
+    node.department_id !== null && node.department?.is_active === false;
+  const isUnderInactiveDepartment =
+    parentDepartmentInactive || isInactiveDepartment;
 
-  // Aligned 1:1 with backend ArchiveFolderAccessGuard::assertCanMoveFolder:
-  // Super Admin can move anywhere; non-super-admins can move to Root, any General Folder,
-  // or any folder belonging to their own active department(s) (other/inactive departments are locked).
+  // Deactivated departments are locked for everyone (including Super Admin).
+  // Otherwise Super Admin can move anywhere; non-super-admins can move to Root, General Folders,
+  // or folders belonging to their own active department(s).
   const isAllowedDestination =
-    isSuperAdmin ||
-    isRoot ||
-    node.department_id === null ||
-    activeDepartmentIds.includes(Number(node.department_id));
+    !isUnderInactiveDepartment &&
+    (isSuperAdmin ||
+      isRoot ||
+      node.department_id === null ||
+      activeDepartmentIds.includes(Number(node.department_id)));
 
   const isSelectable =
     !isBlockedSubtree && !isCurrentParent && isAllowedDestination;
@@ -129,12 +136,17 @@ function FolderTreeNode({
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        {isCurrentParent && (
+        {isUnderInactiveDepartment && (
+          <span className="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50 text-[10px] font-bold text-rose-700 dark:text-rose-400">
+            قسم موقوف
+          </span>
+        )}
+        {!isUnderInactiveDepartment && isCurrentParent && (
           <span className="px-2 py-0.5 rounded-full bg-surface-alt border border-border text-[10px] font-bold text-muted-foreground">
             الموقع الحالي
           </span>
         )}
-        {isBlockedSubtree && (
+        {!isUnderInactiveDepartment && isBlockedSubtree && (
           <span className="px-2 py-0.5 rounded-full bg-surface-alt border border-border text-[10px] font-bold text-muted-foreground">
             غير متاح
           </span>
@@ -190,6 +202,7 @@ function FolderTreeNode({
             currentParentId={currentParentId}
             isSuperAdmin={isSuperAdmin}
             activeDepartmentIds={activeDepartmentIds}
+            parentDepartmentInactive={isUnderInactiveDepartment}
             onSelectTarget={onSelectTarget}
           />
         ))}

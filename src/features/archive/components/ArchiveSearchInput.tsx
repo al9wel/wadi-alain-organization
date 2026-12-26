@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileText, Folder, Loader2, Search, X } from "lucide-react";
+import { FileText, Folder, Loader2, Lock, Search, X } from "lucide-react";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/constants/routes";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -143,26 +144,63 @@ export function ArchiveSearchInput({
                   <div className="px-4 py-2 text-[11px] font-bold text-muted-foreground bg-surface-alt/70">
                     المجلدات ({folders.length})
                   </div>
-                  {folders.map((folder) => (
-                    <button
-                      key={`folder-${folder.id}`}
-                      type="button"
-                      onClick={() => handleSelectFolder(folder.id)}
-                      className="w-full text-right px-4 py-3 hover:bg-secondary/60 transition-colors border-b border-border/50 last:border-b-0 flex items-center gap-3 cursor-pointer"
-                    >
-                      <div className="size-9 rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                        <Folder className="size-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs sm:text-sm font-bold text-foreground truncate">
-                          {folder.name}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground truncate">
-                          {folder.path || folder.department?.name || "مجلد عام"}
-                        </p>
-                      </div>
-                    </button>
-                  ))}
+                  {folders.map((folder) => {
+                    const isDeptInactive =
+                      folder.department_id !== null &&
+                      folder.department?.is_active === false;
+
+                    return (
+                      <button
+                        key={`folder-${folder.id}`}
+                        type="button"
+                        onClick={() => {
+                          if (isDeptInactive) {
+                            toast.error(
+                              `قسم «${folder.name}» موقوف حالياً ولا يمكن الوصول إلى مجلده.`
+                            );
+                            return;
+                          }
+                          handleSelectFolder(folder.id);
+                        }}
+                        className={cn(
+                          "w-full text-right px-4 py-3 transition-colors border-b border-border/50 last:border-b-0 flex items-center gap-3",
+                          isDeptInactive
+                            ? "opacity-70 hover:bg-muted/40 cursor-not-allowed"
+                            : "hover:bg-secondary/60 cursor-pointer"
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "size-9 rounded-xl flex items-center justify-center shrink-0",
+                            isDeptInactive
+                              ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400"
+                              : "bg-amber-500/12 text-amber-600 dark:text-amber-400"
+                          )}
+                        >
+                          {isDeptInactive ? (
+                            <Lock className="size-4" />
+                          ) : (
+                            <Folder className="size-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <p className="text-xs sm:text-sm font-bold text-foreground truncate">
+                              {folder.name}
+                            </p>
+                            {isDeptInactive && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 text-[10px] font-bold shrink-0">
+                                قسم موقوف
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            {folder.path || folder.department?.name || "مجلد عام"}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
