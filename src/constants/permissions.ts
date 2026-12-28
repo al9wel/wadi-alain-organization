@@ -58,6 +58,10 @@ export const ACTIONS = {
   SHARED_LINKS_CREATE: "shared-links.create",
   SHARED_LINKS_UPDATE: "shared-links.update",
   SHARED_LINKS_REVOKE: "shared-links.revoke",
+
+  // Backups
+  BACKUPS_CREATE: "backups.create",
+  BACKUPS_RESTORE: "backups.restore",
 } as const;
 
 export type Action = (typeof ACTIONS)[keyof typeof ACTIONS];
@@ -102,4 +106,6 @@ export const PERMISSION_LABELS: Record<Action, string> = {
   [ACTIONS.SHARED_LINKS_CREATE]: "إنشاء رابط مشاركة",
   [ACTIONS.SHARED_LINKS_UPDATE]: "تعديل روابط المشاركة",
   [ACTIONS.SHARED_LINKS_REVOKE]: "إلغاء روابط المشاركة",
+  [ACTIONS.BACKUPS_CREATE]: "إنشاء نسخة احتياطية",
+  [ACTIONS.BACKUPS_RESTORE]: "استعادة نسخة احتياطية",
 } as const;

@@ -10,6 +10,7 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import type { ArchiveFile } from "@/types";
 import type { ArchiveViewMode } from "./ArchiveToolbar";
 import { ArchiveThumbnailImage } from "./ArchiveThumbnailImage";
@@ -91,6 +92,9 @@ function resolveCoverThumbnailSrc(file: ArchiveFile, isImage: boolean): string |
 interface ArchiveFileItemProps {
   file: ArchiveFile;
   viewMode: ArchiveViewMode;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: (fileId: number) => void;
   onPreview: (file: ArchiveFile) => void;
   onRename: (file: ArchiveFile) => void;
   onMove: (file: ArchiveFile) => void;
@@ -101,6 +105,9 @@ interface ArchiveFileItemProps {
 export function ArchiveFileItem({
   file,
   viewMode,
+  selectable = false,
+  selected = false,
+  onToggleSelect,
   onPreview,
   onRename,
   onMove,
@@ -131,24 +138,46 @@ export function ArchiveFileItem({
     );
 
     return (
-      <div className="group rounded-2xl border border-border bg-card hover:border-primary/45 hover:bg-primary/[0.02] hover:shadow-sm transition-all p-4 flex flex-col justify-between gap-3 [content-visibility:auto]">
+      <div
+        className={cn(
+          "group rounded-2xl border transition-all p-4 flex flex-col justify-between gap-3 [content-visibility:auto]",
+          selected
+            ? "border-primary/60 bg-primary/[0.04] ring-1 ring-primary/30 shadow-xs"
+            : "border-border bg-card hover:border-primary/45 hover:bg-primary/[0.02] hover:shadow-sm"
+        )}
+      >
         <div className="space-y-3">
           {/* Visual Tile + Actions */}
           <div className="flex items-start justify-between gap-2">
-            <div
-              onClick={() => onPreview(file)}
-              className="cursor-pointer shrink-0"
-            >
-              {thumbnailSrc ? (
-                <ArchiveThumbnailImage
-                  src={thumbnailSrc}
-                  alt={file.original_name}
-                  className="size-14 rounded-xl"
-                  fallback={iconBadge}
-                />
-              ) : (
-                iconBadge
+            <div className="flex items-start gap-2.5 shrink-0">
+              {selectable && onToggleSelect && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="pt-0.5 shrink-0"
+                >
+                  <Checkbox
+                    checked={selected}
+                    onCheckedChange={() => onToggleSelect(file.id)}
+                    aria-label={`تحديد ${file.original_name}`}
+                    className="size-4.5 rounded-md cursor-pointer"
+                  />
+                </div>
               )}
+              <div
+                onClick={() => onPreview(file)}
+                className="cursor-pointer shrink-0"
+              >
+                {thumbnailSrc ? (
+                  <ArchiveThumbnailImage
+                    src={thumbnailSrc}
+                    alt={file.original_name}
+                    className="size-14 rounded-xl"
+                    fallback={iconBadge}
+                  />
+                ) : (
+                  iconBadge
+                )}
+              </div>
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
@@ -238,12 +267,30 @@ export function ArchiveFileItem({
   );
 
   return (
-    <div className="group rounded-2xl border border-border bg-card hover:border-primary/40 hover:bg-primary/[0.02] transition-all p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 [content-visibility:auto]">
-      <button
-        type="button"
-        onClick={() => onPreview(file)}
-        className="flex items-center gap-4 min-w-0 flex-1 text-right cursor-pointer"
-      >
+    <div
+      className={cn(
+        "group rounded-2xl border transition-all p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 [content-visibility:auto]",
+        selected
+          ? "border-primary/60 bg-primary/[0.04] ring-1 ring-primary/30 shadow-xs"
+          : "border-border bg-card hover:border-primary/40 hover:bg-primary/[0.02]"
+      )}
+    >
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        {selectable && onToggleSelect && (
+          <div onClick={(e) => e.stopPropagation()} className="shrink-0">
+            <Checkbox
+              checked={selected}
+              onCheckedChange={() => onToggleSelect(file.id)}
+              aria-label={`تحديد ${file.original_name}`}
+              className="size-4.5 rounded-md cursor-pointer"
+            />
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => onPreview(file)}
+          className="flex items-center gap-4 min-w-0 flex-1 text-right cursor-pointer"
+        >
         {thumbnailSrc ? (
           <ArchiveThumbnailImage
             src={thumbnailSrc}
@@ -282,6 +329,7 @@ export function ArchiveFileItem({
           </div>
         </div>
       </button>
+      </div>
 
       <div className="flex items-center gap-2 shrink-0 justify-end">
         <Button

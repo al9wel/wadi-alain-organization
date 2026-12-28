@@ -2,14 +2,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { Check, ChevronLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { ACTIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/useAuth";
-import { usePermission } from "@/hooks/usePermission";
-import { useUpdateUser } from "@/features/users/hooks/users/useUpdateUser";
 import ErrorState from "@/app/pages/ErrorState";
 import { normalizeUser } from "@/types";
 import { useProfile } from "../hooks/useProfile";
+import { useUpdateProfile } from "../hooks/useUpdateProfile";
 import { ProfileForm } from "../components/ProfileForm";
 import { ProfilePasswordCard } from "../components/ProfilePasswordCard";
 
@@ -18,9 +16,8 @@ const PROFILE_FORM_ID = "profile-edit-form";
 export const EditProfilePage = () => {
   const navigate = useNavigate();
   const { token, setUser } = useAuth();
-  const canEditProfile = usePermission(ACTIONS.USERS_UPDATE);
   const { data, isPending, isError, refetch } = useProfile();
-  const { mutate: updateUser, isPending: isSaving } = useUpdateUser();
+  const { mutate: updateProfile, isPending: isSaving } = useUpdateProfile();
 
   if (isError) {
     return <ErrorState onRetry={() => refetch()} />;
@@ -40,21 +37,18 @@ export const EditProfilePage = () => {
   const profile = data.data;
 
   const handleUpdate = (formData: FormData) => {
-    updateUser(
-      { id: profile.id, data: formData },
-      {
-        onSuccess: (res) => {
-          toast.success(res.message || "تم تحديث الملف الشخصي بنجاح");
-          if (res.data) {
-            setUser(normalizeUser(res.data), token);
-          }
-          navigate(ROUTES.DASHBOARD.PROFILE);
-        },
-        onError: (err: Error) => {
-          toast.error(err.message || "تعذر تحديث الملف الشخصي");
-        },
-      }
-    );
+    updateProfile(formData, {
+      onSuccess: (res) => {
+        toast.success(res.message || "تم تحديث الملف الشخصي بنجاح");
+        if (res.data) {
+          setUser(normalizeUser(res.data), token);
+        }
+        navigate(ROUTES.DASHBOARD.PROFILE);
+      },
+      onError: (err: Error) => {
+        toast.error(err.message || "تعذر تحديث الملف الشخصي");
+      },
+    });
   };
 
   return (
@@ -99,26 +93,24 @@ export const EditProfilePage = () => {
             إلغاء
           </Button>
 
-          {canEditProfile && (
-            <Button
-              type="submit"
-              form={PROFILE_FORM_ID}
-              disabled={isSaving}
-              className="h-11 px-5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 cursor-pointer"
-            >
-              {isSaving ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  <span>جاري الحفظ...</span>
-                </>
-              ) : (
-                <>
-                  <Check className="size-4" />
-                  <span>حفظ التغييرات</span>
-                </>
-              )}
-            </Button>
-          )}
+          <Button
+            type="submit"
+            form={PROFILE_FORM_ID}
+            disabled={isSaving}
+            className="h-11 px-5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 cursor-pointer"
+          >
+            {isSaving ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                <span>جاري الحفظ...</span>
+              </>
+            ) : (
+              <>
+                <Check className="size-4" />
+                <span>حفظ التغييرات</span>
+              </>
+            )}
+          </Button>
         </div>
       </div>
 
@@ -129,7 +121,6 @@ export const EditProfilePage = () => {
         initialData={profile}
         onSubmit={handleUpdate}
         isLoading={isSaving}
-        readOnly={!canEditProfile}
       />
 
       {/* Card 3: Change Password (available to every active authenticated user) */}

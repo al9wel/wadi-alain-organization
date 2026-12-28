@@ -49,10 +49,10 @@ const profileSchema = z.object({
     .regex(/^[0-9+]+$/, "رقم الهاتف يجب أن يحتوي على أرقام فقط"),
   email: z
     .string()
+    .trim()
+    .min(1, "البريد الإلكتروني مطلوب")
     .email("صيغة البريد الإلكتروني غير صحيحة")
-    .max(255, "البريد الإلكتروني يجب ألا يتجاوز 255 حرفاً")
-    .optional()
-    .or(z.literal("")),
+    .max(255, "البريد الإلكتروني يجب ألا يتجاوز 255 حرفاً"),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -294,7 +294,7 @@ export const ProfileForm = ({
               render={({ field }) => (
                 <FormItem className="space-y-1.5 text-right">
                   <FormLabel className="text-xs font-bold text-foreground">
-                    البريد الإلكتروني (اختياري)
+                    البريد الإلكتروني <span className="text-destructive">*</span>
                   </FormLabel>
                   <FormControl>
                     <div className="relative">

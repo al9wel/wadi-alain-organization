@@ -7,15 +7,12 @@ import {
   CheckCircle2,
   ChevronLeft,
   Clock,
-  KeyRound,
   Loader2,
   Mail,
   Phone,
-  // SquarePen,
+  SquarePen,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { usePermission } from "@/hooks/usePermission";
-import { ACTIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { Button } from "@/components/ui/button";
 import ErrorState from "@/app/pages/ErrorState";
@@ -32,7 +29,6 @@ function getDottedInitials(name?: string): string {
 
 export const ProfilePage = () => {
   const { user: sessionUser } = useAuth();
-  const canEditProfile = usePermission(ACTIONS.USERS_UPDATE);
   const { data, isPending, isError, refetch } = useProfile();
 
   if (isError) {
@@ -91,17 +87,8 @@ export const ProfilePage = () => {
           className="h-11 px-5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-auto"
         >
           <Link to={ROUTES.DASHBOARD.PROFILE_EDIT}>
-            {canEditProfile ? (
-              <>
-                {/* <SquarePen className="size-4" /> */}
-                <span>تعديل الملف الشخصي</span>
-              </>
-            ) : (
-              <>
-                <KeyRound className="size-4" />
-                <span>تغيير كلمة المرور</span>
-              </>
-            )}
+            <SquarePen className="size-4" />
+            <span>تعديل الملف الشخصي</span>
           </Link>
         </Button>
       </div>
@@ -127,16 +114,14 @@ export const ProfilePage = () => {
               className="size-24 sm:size-28 rounded-full border-4 border-card ring-2 ring-[#020066]/85 dark:ring-[#f2be1a]/75 shadow-md bg-[#020066] dark:bg-[#26262b]"
               fallbackClassName="text-2xl sm:text-3xl font-extrabold text-[#cd9933] dark:text-[#f2be1a]"
             />
-            {canEditProfile && (
-              <Link
-                to={ROUTES.DASHBOARD.PROFILE_EDIT}
-                title="تغيير الصورة الشخصية"
-                aria-label="تغيير الصورة الشخصية"
-                className="absolute bottom-1 left-0 size-8 rounded-full bg-[#cd9933] hover:bg-[#b88628] border-2 border-card flex items-center justify-center text-white shadow-xs transition-colors cursor-pointer"
-              >
-                <Camera className="size-4" />
-              </Link>
-            )}
+            <Link
+              to={ROUTES.DASHBOARD.PROFILE_EDIT}
+              title="تغيير الصورة الشخصية"
+              aria-label="تغيير الصورة الشخصية"
+              className="absolute bottom-1 left-0 size-8 rounded-full bg-[#cd9933] hover:bg-[#b88628] border-2 border-card flex items-center justify-center text-white shadow-xs transition-colors cursor-pointer"
+            >
+              <Camera className="size-4" />
+            </Link>
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">

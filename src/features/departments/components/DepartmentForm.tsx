@@ -71,11 +71,14 @@ export const DepartmentForm = ({
   }, [initialData, form]);
 
   const handleFormSubmit = (values: DepartmentFormValues) => {
-    onSubmit({
+    const payload: CreateDepartmentRequest = {
       name: values.name.trim(),
       description: values.description ? values.description.trim() : null,
-      is_active: values.is_active,
-    });
+    };
+    if (!initialData) {
+      payload.is_active = values.is_active;
+    }
+    onSubmit(payload);
   };
 
   return (
@@ -124,34 +127,36 @@ export const DepartmentForm = ({
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="is_active"
-          render={({ field }) => (
-            <FormItem className="border border-border/80 rounded-2xl p-4 bg-muted/20 flex items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                  <ShieldCheck className="size-5" />
+        {!initialData && (
+          <FormField
+            control={form.control}
+            name="is_active"
+            render={({ field }) => (
+              <FormItem className="border border-border/80 rounded-2xl p-4 bg-muted/20 flex items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                    <ShieldCheck className="size-5" />
+                  </div>
+                  <div>
+                    <FormLabel className="text-sm font-bold text-foreground cursor-pointer">
+                      تفعيل القسم فور الإنشاء
+                    </FormLabel>
+                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                      يمكنك إيقاف القسم أو إعادة تفعيله لاحقاً في أي وقت دون فقدان البيانات.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <FormLabel className="text-sm font-bold text-foreground cursor-pointer">
-                    {initialData ? "القسم نشط ومفعّل" : "تفعيل القسم فور الإنشاء"}
-                  </FormLabel>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                    يمكنك إيقاف القسم أو إعادة تفعيله لاحقاً في أي وقت دون فقدان البيانات.
-                  </p>
-                </div>
-              </div>
-              <FormControl>
-                <Switch
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                  disabled={isLoading}
-                />
-              </FormControl>
-            </FormItem>
-          )}
-        />
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    disabled={isLoading}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        )}
 
         <div className="flex items-center justify-end gap-3 pt-3">
           <Button

@@ -404,7 +404,7 @@ export const DepartmentActions = ({ department }: DepartmentActionsProps) => {
                     تعديل بيانات القسم
                   </DialogTitle>
                   <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                    تحديث اسم ووصف أو حالة القسم في الهيكل المؤسسي
+                    تحديث اسم ووصف القسم في الهيكل المؤسسي
                   </DialogDescription>
                 </div>
               </div>
