@@ -5,6 +5,7 @@ import {
   Copy,
   KeyRound,
   Loader2,
+  Mail,
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
@@ -213,7 +214,7 @@ export const CreateUserDialog = () => {
                 <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                   {step === 2
                     ? `حدّد المسمى الوظيفي أو الصلاحيات الخاصة بـ «${pendingUserName}»`
-                    : "أدخل بيانات الحساب الأساسية لإنشاء المستخدم وتوليد كلمة المرور"}
+                    : "أدخل بيانات الحساب الأساسية لإنشاء المستخدم وإرسال كلمة المرور المؤقتة عبر البريد الإلكتروني"}
                 </DialogDescription>
               </div>
             </div>
@@ -345,8 +346,10 @@ export const CreateUserDialog = () => {
               تم إنشاء حساب للمستخدم{" "}
               <span className="font-bold text-foreground">
                 {createdResult?.user.name}
-              </span>{" "}
-              وتوليد كلمة مرور مؤقتة خاصة به.
+              </span>
+              {createdResult?.temporary_password
+                ? " وتوليد كلمة مرور مؤقتة خاصة به."
+                : " وإرسال بيانات الدخول وكلمة المرور المؤقتة إلى بريده الإلكتروني."}
             </DialogDescription>
           </DialogHeader>
 
@@ -394,7 +397,7 @@ export const CreateUserDialog = () => {
                 )}
             </div>
 
-            {createdResult?.temporary_password && (
+            {createdResult?.temporary_password ? (
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-foreground">
                   <span className="flex items-center gap-1.5">
@@ -433,6 +436,20 @@ export const CreateUserDialog = () => {
                     )}
                   </Button>
                 </div>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] p-4 space-y-2 text-right">
+                <div className="flex items-center gap-2 text-xs font-extrabold text-primary">
+                  <Mail className="size-4 shrink-0" />
+                  <span>تم إرسال بيانات الدخول عبر البريد الإلكتروني</span>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  تم إرسال كلمة المرور المؤقتة إلى{" "}
+                  <span className="font-bold text-foreground" dir="ltr">
+                    {createdResult?.user.email || "بريد المستخدم"}
+                  </span>
+                  . يرجى مراجعة البريد الإلكتروني لتسجيل الدخول وتفعيل الحساب.
+                </p>
               </div>
             )}
 

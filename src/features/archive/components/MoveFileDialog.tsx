@@ -16,17 +16,19 @@ import { useMoveArchiveFiles } from "../hooks/useMoveArchiveFiles";
 import { FolderTreeSelector } from "./FolderTreeSelector";
 
 interface MoveFileDialogProps {
-  file: ArchiveFile | null;
+  files: ArchiveFile[];
   rootFolderId: number | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
 }
 
 export function MoveFileDialog({
-  file,
+  files,
   rootFolderId,
   open,
   onOpenChange,
+  onSuccess,
 }: MoveFileDialogProps) {
   const { user } = useAuth();
   const [selectedTarget, setSelectedTarget] = useState<ArchiveFolder | null>(
@@ -36,6 +38,9 @@ export function MoveFileDialog({
   const { data: rootTreeRes, isPending: isLoadingTree } =
     useArchiveFolderDetails(rootFolderId, open && Boolean(rootFolderId));
   const { mutate: moveFiles, isPending: isMoving } = useMoveArchiveFiles();
+
+  const isMulti = files.length > 1;
+  const firstFile = files[0] ?? null;
 
   const activeDepartmentIds = (user?.departments ?? [])
     .filter((dept) => dept.is_active && dept.user_is_active)
@@ -48,7 +53,7 @@ export function MoveFileDialog({
   };
 
   const handleConfirmMove = () => {
-    if (!file || !selectedTarget) return;
+    if (files.length === 0 || !selectedTarget) return;
 
     const targetFolderId =
       rootFolderId !== null && Number(selectedTarget.id) === Number(rootFolderId)
@@ -57,19 +62,23 @@ export function MoveFileDialog({
 
     moveFiles(
       {
-        file_ids: [file.id],
+        file_ids: files.map((file) => file.id),
         target_folder_id: targetFolderId,
       },
       {
         onSuccess: (res) => {
           toast.success(
-            res.message || `تم نقل الملف «${file.original_name}» بنجاح`
+            res.message ||
+              (isMulti
+                ? `تم نقل ${files.length} ملفات بنجاح`
+                : `تم نقل الملف «${firstFile?.original_name ?? ""}» بنجاح`)
           );
           setSelectedTarget(null);
+          onSuccess?.();
           onOpenChange(false);
         },
         onError: (err: Error) => {
-          toast.error(err.message || "تعذر نقل الملف");
+          toast.error(err.message || "تعذر نقل الملفات");
         },
       }
     );
@@ -88,13 +97,15 @@ export function MoveFileDialog({
             </div>
             <div className="min-w-0">
               <DialogTitle className="text-xl font-extrabold text-foreground">
-                نقل الملف
+                {isMulti ? `نقل ${files.length} ملفات` : "نقل الملف"}
               </DialogTitle>
               <DialogDescription
                 className="text-xs sm:text-sm text-muted-foreground mt-0.5 truncate"
-                title={file?.original_name}
+                title={firstFile?.original_name}
               >
-                اختر المجلد الوجهة لنقل «{file?.original_name}» إليه من شجرة الأرشيف
+                {isMulti
+                  ? `اختر المجلد الوجهة لنقل ${files.length} ملفات محددة إليه من شجرة الأرشيف`
+                  : `اختر المجلد الوجهة لنقل «${firstFile?.original_name}» إليه من شجرة الأرشيف`}
               </DialogDescription>
             </div>
           </div>
@@ -108,12 +119,12 @@ export function MoveFileDialog({
                 جاري تحميل شجرة المجلدات...
               </p>
             </div>
-          ) : rootTreeRes?.data && file ? (
+          ) : rootTreeRes?.data && firstFile ? (
             <FolderTreeSelector
               rootFolder={rootTreeRes.data}
               selectedTargetId={selectedTarget?.id ?? null}
               onSelectTarget={setSelectedTarget}
-              currentParentId={file.folder_id}
+              currentParentId={firstFile.folder_id}
               isSuperAdmin={Boolean(user?.isSuperAdmin)}
               activeDepartmentIds={activeDepartmentIds}
             />
@@ -123,11 +134,13 @@ export function MoveFileDialog({
             </div>
           )}
 
-          {selectedTarget && file && (
+          {selectedTarget && firstFile && (
             <div className="rounded-xl border border-primary/25 bg-primary/[0.04] px-3.5 py-2.5 text-xs text-right space-y-0.5 min-w-0">
               <p className="font-bold text-muted-foreground">الوجهة المحددة:</p>
               <p className="font-extrabold text-primary [overflow-wrap:anywhere]">
-                سيتم نقل «{file.original_name}» داخل «{selectedTarget.name}»
+                {isMulti
+                  ? `سيتم نقل ${files.length} ملفات داخل «${selectedTarget.name}»`
+                  : `سيتم نقل «${firstFile.original_name}» داخل «${selectedTarget.name}»`}
               </p>
             </div>
           )}
@@ -154,7 +167,7 @@ export function MoveFileDialog({
                   <span>جاري النقل...</span>
                 </>
               ) : (
-                <span>نقل الملف</span>
+                <span>{isMulti ? `نقل ${files.length} ملفات` : "نقل الملف"}</span>
               )}
             </Button>
           </div>

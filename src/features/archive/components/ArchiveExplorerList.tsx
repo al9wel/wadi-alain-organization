@@ -27,6 +27,9 @@ interface ArchiveExplorerListProps {
   lockedDepartments?: LockedDepartmentFolder[];
   rootFolderId?: number | null;
   viewMode: ArchiveViewMode;
+  canSelectFiles?: boolean;
+  selectedFileIds?: number[];
+  onToggleSelectFile?: (fileId: number) => void;
   onRename: (folder: ArchiveFolder) => void;
   onMove: (folder: ArchiveFolder) => void;
   onShareFolder: (folder: ArchiveFolder) => void;
@@ -74,6 +77,9 @@ export function ArchiveExplorerList({
   lockedDepartments = [],
   rootFolderId,
   viewMode,
+  canSelectFiles = false,
+  selectedFileIds = [],
+  onToggleSelectFile,
   onRename,
   onMove,
   onShareFolder,
@@ -91,6 +97,7 @@ export function ArchiveExplorerList({
 
   const visibleFiles = files.slice(0, renderedFilesCount);
   const hasMoreFiles = files.length > visibleFiles.length;
+  const selectedFileIdSet = new Set(selectedFileIds);
 
   useEffect(() => {
     const sentinel = loadMoreRef.current;
@@ -257,6 +264,9 @@ export function ArchiveExplorerList({
             key={`file-${file.id}`}
             file={file}
             viewMode="grid"
+            selectable={canSelectFiles}
+            selected={selectedFileIdSet.has(file.id)}
+            onToggleSelect={onToggleSelectFile}
             onPreview={onPreviewFile}
             onRename={onRenameFile}
             onMove={onMoveFile}
@@ -418,6 +428,9 @@ export function ArchiveExplorerList({
           key={`file-row-${file.id}`}
           file={file}
           viewMode="list"
+          selectable={canSelectFiles}
+          selected={selectedFileIdSet.has(file.id)}
+          onToggleSelect={onToggleSelectFile}
           onPreview={onPreviewFile}
           onRename={onRenameFile}
           onMove={onMoveFile}

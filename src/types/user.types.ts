@@ -64,7 +64,7 @@ export interface CreateUserRequest {
   name: string;
   phone: string;
   user_name?: string | null;
-  email?: string | null;
+  email: string;
   department_ids?: number[];
   role_ids?: number[];
   image?: File | null;
@@ -106,6 +106,7 @@ export interface UserFilterParams {
 export interface CreateUserData {
   user: BackendUser;
   temporary_password?: string;
+  credentials_email_queued?: boolean;
 }
 
 /**

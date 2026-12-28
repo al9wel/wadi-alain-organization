@@ -1,7 +1,11 @@
 import { useState } from "react";
-import { Loader2, Search } from "lucide-react";
+import { CheckSquare, FolderInput, Loader2, Search, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ACTIONS } from "@/constants/permissions";
 import { useAuth } from "@/hooks/useAuth";
+import { usePermission } from "@/hooks/usePermission";
 import type {
   ArchiveBreadcrumbItem,
   ArchiveFile,
@@ -38,10 +42,12 @@ type ActiveArchiveDialog =
   | { type: "move-folder"; folder: ArchiveFolder }
   | { type: "preview-file"; file: ArchiveFile }
   | { type: "rename-file"; file: ArchiveFile }
-  | { type: "move-file"; file: ArchiveFile }
+  | { type: "move-files"; files: ArchiveFile[] }
   | { type: "delete"; target: DeleteArchiveTarget }
   | { type: "share"; target: ShareArchiveTarget }
   | null;
+
+const MAX_BULK_FILES = 20;
 
 interface ArchiveExplorerProps {
   folders: ArchiveFolder[];
@@ -73,6 +79,9 @@ export function ArchiveExplorer({
   emptyDescription,
 }: ArchiveExplorerProps) {
   const { user } = useAuth();
+  const canUpdateFiles = usePermission(ACTIONS.ARCHIVE_UPDATE_FILES);
+  const canDeleteFiles = usePermission(ACTIONS.ARCHIVE_DELETE_FILES);
+  const canSelectFiles = files.length > 0 && (canUpdateFiles || canDeleteFiles);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ArchiveViewMode>("grid");
@@ -81,6 +90,7 @@ export function ArchiveExplorer({
     useState<ArchiveFolderScopeFilter>("all");
   const [contentFilter, setContentFilter] =
     useState<ArchiveContentFilter>("all");
+  const [selectedFileIds, setSelectedFileIds] = useState<number[]>([]);
   const [activeDialog, setActiveDialog] =
     useState<ActiveArchiveDialog>(null);
 
@@ -217,6 +227,35 @@ export function ArchiveExplorer({
     visibleFolders.length + visibleLockedDepartments.length;
   const totalFiles = visibleFiles.length;
 
+  const selectedFiles = visibleFiles.filter((file) =>
+    selectedFileIds.includes(file.id)
+  );
+  const activeSelectedIds = selectedFiles.map((file) => file.id);
+
+  const handleToggleSelectFile = (fileId: number) => {
+    setSelectedFileIds((prev) => {
+      if (prev.includes(fileId)) {
+        return prev.filter((id) => id !== fileId);
+      }
+      if (prev.length >= MAX_BULK_FILES) {
+        toast.info(`يمكن تحديد ${MAX_BULK_FILES} ملفاً كحد أقصى في العملية الواحدة`);
+        return prev;
+      }
+      return [...prev, fileId];
+    });
+  };
+
+  const handleSelectAllVisibleFiles = () => {
+    if (visibleFiles.length > MAX_BULK_FILES) {
+      toast.info(`تم تحديد أول ${MAX_BULK_FILES} ملفاً (الحد الأقصى للعملية الواحدة)`);
+    }
+    setSelectedFileIds(visibleFiles.slice(0, MAX_BULK_FILES).map((file) => file.id));
+  };
+
+  const handleClearSelection = () => {
+    setSelectedFileIds([]);
+  };
+
   const toolbarTitle = isGlobalSearching ? "نتائج البحث في الأرشيف" : title;
   const toolbarSubtitle = isGlobalSearching
     ? `تم العثور على ${totalFolders} مجلد مطابق لعبارة «${trimmedSearch}»`
@@ -259,6 +298,73 @@ export function ArchiveExplorer({
           onContentFilterChange={setContentFilter}
         />
 
+        {canSelectFiles && selectedFiles.length > 0 && (
+          <div className="px-4 sm:px-6 py-3 border-b border-border bg-primary/[0.04] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center flex-wrap gap-2.5 text-xs sm:text-sm font-bold text-foreground">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-extrabold">
+                <CheckSquare className="size-3.5" />
+                <span>
+                  تم تحديد {selectedFiles.length}{" "}
+                  {selectedFiles.length === 1 ? "ملف" : "ملفات"}
+                </span>
+              </span>
+              {selectedFiles.length < Math.min(visibleFiles.length, MAX_BULK_FILES) && (
+                <button
+                  type="button"
+                  onClick={handleSelectAllVisibleFiles}
+                  className="text-xs font-bold text-primary hover:underline cursor-pointer"
+                >
+                  تحديد الكل
+                  {visibleFiles.length > MAX_BULK_FILES
+                    ? ` (أول ${MAX_BULK_FILES})`
+                    : ` (${visibleFiles.length})`}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleClearSelection}
+                className="inline-flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="size-3.5" />
+                <span>إلغاء التحديد</span>
+              </button>
+            </div>
+
+            <div className="flex items-center flex-wrap gap-2 shrink-0">
+              {canUpdateFiles && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() =>
+                    setActiveDialog({ type: "move-files", files: selectedFiles })
+                  }
+                  className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs gap-1.5 cursor-pointer"
+                >
+                  <FolderInput className="size-3.5" />
+                  <span>نقل المحدد</span>
+                </Button>
+              )}
+              {canDeleteFiles && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() =>
+                    setActiveDialog({
+                      type: "delete",
+                      target: { type: "files", items: selectedFiles },
+                    })
+                  }
+                  className="h-9 px-4 rounded-xl font-bold text-xs gap-1.5 cursor-pointer"
+                >
+                  <Trash2 className="size-3.5" />
+                  <span>حذف المحدد</span>
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+
         {isSearchingGlobal ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <Loader2 className="size-8 animate-spin text-primary" />
@@ -273,6 +379,9 @@ export function ArchiveExplorer({
             lockedDepartments={visibleLockedDepartments}
             rootFolderId={rootFolderId}
             viewMode={viewMode}
+            canSelectFiles={canSelectFiles}
+            selectedFileIds={activeSelectedIds}
+            onToggleSelectFile={handleToggleSelectFile}
             onRename={(folder) =>
               setActiveDialog({ type: "rename-folder", folder })
             }
@@ -298,7 +407,7 @@ export function ArchiveExplorer({
               setActiveDialog({ type: "rename-file", file })
             }
             onMoveFile={(file) =>
-              setActiveDialog({ type: "move-file", file })
+              setActiveDialog({ type: "move-files", files: [file] })
             }
             onShareFile={(file) =>
               setActiveDialog({
@@ -354,16 +463,22 @@ export function ArchiveExplorer({
       />
 
       <MoveFileDialog
-        file={activeDialog?.type === "move-file" ? activeDialog.file : null}
+        files={activeDialog?.type === "move-files" ? activeDialog.files : []}
         rootFolderId={rootFolderId}
-        open={activeDialog?.type === "move-file"}
+        open={activeDialog?.type === "move-files"}
         onOpenChange={(open) => !open && setActiveDialog(null)}
+        onSuccess={handleClearSelection}
       />
 
       <DeleteArchiveItemDialog
         target={activeDialog?.type === "delete" ? activeDialog.target : null}
         open={activeDialog?.type === "delete"}
         onOpenChange={(open) => !open && setActiveDialog(null)}
+        onSuccess={() => {
+          if (activeDialog?.type === "delete" && activeDialog.target.type === "files") {
+            handleClearSelection();
+          }
+        }}
       />
 
       <ShareArchiveItemDialog

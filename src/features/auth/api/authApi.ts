@@ -57,6 +57,24 @@ export const getMe = async (): Promise<ApiResponse<BackendUser>> => {
   return response.data;
 };
 
+export const updateProfile = async (
+  data: FormData
+): Promise<ApiResponse<BackendUser>> => {
+  if (!data.has("_method")) {
+    data.append("_method", "PUT");
+  }
+  const response = await apiClient.post<ApiResponse<BackendUser>>(
+    "/auth/me",
+    data,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+  return response.data;
+};
+
 export const forgotPassword = async (
   payload: ForgotPasswordPayload
 ): Promise<ApiResponse<ForgotPasswordOtpResponseData>> => {
@@ -114,6 +132,7 @@ export const authApi = {
   changePassword,
   logout,
   getMe,
+  updateProfile,
   forgotPassword,
   resendForgotPasswordOtp,
   verifyForgotPasswordOtp,

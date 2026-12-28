@@ -20,12 +20,14 @@ import { useDeleteArchiveFolders } from "../hooks/useDeleteArchiveFolders";
 
 export type DeleteArchiveTarget =
   | { type: "folder"; item: ArchiveFolder }
-  | { type: "file"; item: ArchiveFile };
+  | { type: "file"; item: ArchiveFile }
+  | { type: "files"; items: ArchiveFile[] };
 
 interface DeleteArchiveItemDialogProps {
   target: DeleteArchiveTarget | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
 }
 
 interface NonEmptyWarning {
@@ -39,6 +41,7 @@ export function DeleteArchiveItemDialog({
   target,
   open,
   onOpenChange,
+  onSuccess,
 }: DeleteArchiveItemDialogProps) {
   const [nonEmptyWarning, setNonEmptyWarning] =
     useState<NonEmptyWarning | null>(null);
@@ -63,7 +66,13 @@ export function DeleteArchiveItemDialog({
   };
 
   const itemName =
-    target?.type === "folder" ? target.item.name : target?.item.original_name;
+    target?.type === "folder"
+      ? target.item.name
+      : target?.type === "file"
+        ? target.item.original_name
+        : target?.type === "files"
+          ? `${target.items.length} ملفات محددة`
+          : undefined;
 
   const handleConfirmDelete = () => {
     if (!target) return;
@@ -76,10 +85,31 @@ export function DeleteArchiveItemDialog({
             toast.success(
               res.message || "تم نقل الملف إلى سلة المحذوفات بنجاح"
             );
+            onSuccess?.();
             handleOpenChange(false);
           },
           onError: (err: Error) => {
             toast.error(err.message || "تعذر حذف الملف");
+          },
+        }
+      );
+      return;
+    }
+
+    if (target.type === "files") {
+      deleteFiles(
+        { file_ids: target.items.map((item) => item.id) },
+        {
+          onSuccess: (res) => {
+            toast.success(
+              res.message ||
+                `تم نقل ${target.items.length} ملفات إلى سلة المحذوفات بنجاح`
+            );
+            onSuccess?.();
+            handleOpenChange(false);
+          },
+          onError: (err: Error) => {
+            toast.error(err.message || "تعذر حذف الملفات المحددة");
           },
         }
       );
@@ -97,6 +127,7 @@ export function DeleteArchiveItemDialog({
             res.message || "تم نقل المجلد إلى سلة المحذوفات بنجاح"
           );
           setNonEmptyWarning(null);
+          onSuccess?.();
           onOpenChange(false);
         },
         onError: (err: Error) => {
@@ -147,7 +178,9 @@ export function DeleteArchiveItemDialog({
                   ? "تأكيد حذف مجلد غير فارغ"
                   : target?.type === "folder"
                     ? "حذف المجلد"
-                    : "حذف الملف"}
+                    : target?.type === "files"
+                      ? "حذف الملفات المحددة"
+                      : "حذف الملف"}
               </DialogTitle>
               <DialogDescription
                 className="text-xs sm:text-sm text-muted-foreground mt-0.5 truncate"
@@ -182,10 +215,12 @@ export function DeleteArchiveItemDialog({
             <div className="rounded-2xl border border-border bg-surface-alt/50 p-4 text-xs sm:text-sm text-muted-foreground leading-relaxed">
               هل أنت متأكد من نقل{" "}
               <span className="font-extrabold text-foreground [overflow-wrap:anywhere]">
-                «{itemName}»
+                {target?.type === "files"
+                  ? `${target.items.length} ملفات`
+                  : `«${itemName}»`}
               </span>{" "}
-              إلى سلة المحذوفات؟ سيتم أيضاً إلغاء أي روابط مشاركة نشطة مرتبطة به
-              تلقائياً.
+              إلى سلة المحذوفات؟ سيتم أيضاً إلغاء أي روابط مشاركة نشطة مرتبطة{" "}
+              {target?.type === "files" ? "بها" : "به"} تلقائياً.
             </div>
           )}
 

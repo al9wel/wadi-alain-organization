@@ -12,11 +12,13 @@ import { useSettings } from "../hooks/useSettings";
 import { useUpdateSettings } from "../hooks/useUpdateSettings";
 import { AppearanceLanguageCard } from "../components/AppearanceLanguageCard";
 import { SecuritySettingsCard } from "../components/SecuritySettingsCard";
+import { BackupSettingsCard } from "../components/BackupSettingsCard";
 
 const DEFAULT_SETTINGS: SystemSettings = {
   password_min_length: 8,
   login_max_attempts: 5,
   login_lockout_minutes: 15,
+  backup_schedule_time: "02:00",
 };
 
 export function SettingsPage() {
@@ -40,7 +42,10 @@ export function SettingsPage() {
     );
   }
 
-  const serverSettings: SystemSettings = data?.data ?? DEFAULT_SETTINGS;
+  const serverSettings: SystemSettings = {
+    ...DEFAULT_SETTINGS,
+    ...(data?.data ?? {}),
+  };
   const currentValues: SystemSettings = {
     password_min_length:
       draft.password_min_length ?? serverSettings.password_min_length,
@@ -48,6 +53,10 @@ export function SettingsPage() {
       draft.login_max_attempts ?? serverSettings.login_max_attempts,
     login_lockout_minutes:
       draft.login_lockout_minutes ?? serverSettings.login_lockout_minutes,
+    backup_schedule_time:
+      draft.backup_schedule_time ??
+      serverSettings.backup_schedule_time ??
+      "02:00",
   };
 
   const changedPayload: UpdateSystemSettingsPayload = {};
@@ -61,6 +70,11 @@ export function SettingsPage() {
     currentValues.login_lockout_minutes !== serverSettings.login_lockout_minutes
   ) {
     changedPayload.login_lockout_minutes = currentValues.login_lockout_minutes;
+  }
+  if (
+    currentValues.backup_schedule_time !== serverSettings.backup_schedule_time
+  ) {
+    changedPayload.backup_schedule_time = currentValues.backup_schedule_time;
   }
 
   const hasChanges = Object.keys(changedPayload).length > 0;
@@ -113,7 +127,7 @@ export function SettingsPage() {
             الإعدادات
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            تحكّم كامل في اللغة والمظهر والأمان
+            تحكّم كامل في اللغة والمظهر والأمان والنسخ الاحتياطي
           </p>
         </div>
 
@@ -152,15 +166,25 @@ export function SettingsPage() {
         )}
       </div>
 
-      {/* Card 1: System Language & Appearance Theme (Figma 299:12835) */}
+      {/* Card 1: System Language & Appearance Theme */}
       <AppearanceLanguageCard />
 
-      {/* Card 2: Security & Attachments Toggle (Figma 299:12917 — real backend settings) */}
+      {/* Card 2: Security & Attachments Toggle */}
       <SecuritySettingsCard
         values={currentValues}
         onChange={handleFieldChange}
         canUpdate={canUpdateSettings}
         isSaving={isSaving}
+      />
+
+      {/* Card 3: System Backups (schedule, manual create & restore) */}
+      <BackupSettingsCard
+        scheduleTime={currentValues.backup_schedule_time ?? "02:00"}
+        onScheduleTimeChange={(val) =>
+          handleFieldChange("backup_schedule_time", val)
+        }
+        canUpdateSettings={canUpdateSettings}
+        isSavingSettings={isSaving}
       />
     </div>
   );
