@@ -20,8 +20,8 @@ export const useRestoreBackup = () => {
       return settingsApi.restoreBackup(payload);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["home", "stats"] });
-      queryClient.invalidateQueries({ queryKey: ["activity-logs"] });
+      // Everything on screen may have changed
+      queryClient.invalidateQueries();
     },
   });
 };

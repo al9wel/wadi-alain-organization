@@ -2,6 +2,7 @@ import { apiClient } from "@/lib/api-client";
 import type {
   ApiResponse,
   BackupActionResponseData,
+  BackupFile,
   CreateBackupPayload,
   RestoreBackupPayload,
   SystemSettings,
@@ -22,6 +23,20 @@ export const settingsApi = {
       "/settings",
       payload
     );
+    return response.data;
+  },
+
+  getBackups: async (): Promise<ApiResponse<BackupFile[]>> => {
+    const response = await apiClient.get<ApiResponse<BackupFile[]>>("/backups");
+    return response.data;
+  },
+
+  downloadBackup: async (name: string): Promise<Blob> => {
+    const response = await apiClient.get<Blob>("/backups/download", {
+      params: { name },
+      responseType: "blob",
+      timeout: 0,
+    });
     return response.data;
   },
 
