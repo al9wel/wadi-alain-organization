@@ -22,6 +22,13 @@ export interface CreateBackupPayload {
 
 export interface RestoreBackupPayload {
   confirm: true;
+  name: string;
+}
+
+export interface BackupFile {
+  name: string;
+  size_bytes: number;
+  created_at: string;
 }
 
 export interface BackupActionResponseData {

@@ -5,7 +5,6 @@ import {
   Clock,
   DatabaseBackup,
   Loader2,
-  RotateCcw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -22,6 +21,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
 import { useCreateBackup } from "../hooks/useCreateBackup";
 import { useRestoreBackup } from "../hooks/useRestoreBackup";
+import type { BackupFile } from "@/types";
+import { formatBackupDate } from "../utils/backupFormat";
+import { BackupList } from "./BackupList";
 
 interface BackupSettingsCardProps {
   scheduleTime: string;
@@ -53,7 +55,7 @@ export function BackupSettingsCard({
 
   const [unchangedWarning, setUnchangedWarning] =
     useState<UnchangedBackupWarning | null>(null);
-  const [isRestoreDialogOpen, setIsRestoreDialogOpen] = useState(false);
+  const [backupToRestore, setBackupToRestore] = useState<BackupFile | null>(null);
 
   const isBusy = isCreating || isRestoring;
 
@@ -98,11 +100,13 @@ export function BackupSettingsCard({
   };
 
   const handleConfirmRestore = () => {
+    if (!backupToRestore) return;
+
     restoreBackup(
-      { confirm: true },
+      { confirm: true, name: backupToRestore.name },
       {
         onSuccess: (res) => {
-          setIsRestoreDialogOpen(false);
+          setBackupToRestore(null);
           toast.success(
             res.message ||
               "تم إرسال طلب استعادة النسخة الاحتياطية بنجاح وسيتم تنفيذها في الخلفية."
@@ -169,63 +173,48 @@ export function BackupSettingsCard({
           </div>
         </div>
 
-        {/* Row 2: Manual backup & restore actions (Super Admin + permissions) */}
-        {(canCreateBackup || canRestoreBackup) && (
-          <div className="pt-4 border-t border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Row 2: Manual backup (Super Admin + permission) */}
+        {canCreateBackup && (
+          <div className="py-4 border-t border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1 text-right">
               <p className="text-sm font-extrabold text-foreground">
-                النسخ الاحتياطي اليدوي والاستعادة
+                النسخ الاحتياطي اليدوي
               </p>
               <p className="text-xs text-muted-foreground">
-                تُنفَّذ عمليات النسخ الاحتياطي والاستعادة في الخلفية عبر طابور المعالجة (Queue)
+                أنشئ نسخة فوراً، مثلاً قبل أي تعديل كبير أو قبل استعادة نسخة قديمة
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              {canCreateBackup && (
-                <Button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={() => handleCreateBackup(false)}
-                  className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm gap-2 cursor-pointer"
-                >
-                  {isCreating ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      <span>جاري الإرسال...</span>
-                    </>
-                  ) : (
-                    <>
-                      <DatabaseBackup className="size-4" />
-                      <span>إنشاء نسخة احتياطية الآن</span>
-                    </>
-                  )}
-                </Button>
-              )}
-
-              {canRestoreBackup && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={isBusy}
-                  onClick={() => setIsRestoreDialogOpen(true)}
-                  className="h-10 px-4 rounded-xl border-rose-300 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 font-bold text-xs sm:text-sm gap-2 cursor-pointer"
-                >
-                  {isRestoring ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      <span>جاري الاستعادة...</span>
-                    </>
-                  ) : (
-                    <>
-                      <RotateCcw className="size-4" />
-                      <span>استعادة أحدث نسخة</span>
-                    </>
-                  )}
-                </Button>
-              )}
+              <Button
+                type="button"
+                disabled={isBusy}
+                onClick={() => handleCreateBackup(false)}
+                className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm gap-2 cursor-pointer"
+              >
+                {isCreating ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>جاري الإرسال...</span>
+                  </>
+                ) : (
+                  <>
+                    <DatabaseBackup className="size-4" />
+                    <span>إنشاء نسخة احتياطية الآن</span>
+                  </>
+                )}
+              </Button>
             </div>
           </div>
+        )}
+
+        {/* Row 3: Saved backups */}
+        {canCreateBackup && (
+          <BackupList
+            canRestore={canRestoreBackup}
+            isBusy={isBusy}
+            onRestore={setBackupToRestore}
+          />
         )}
       </section>
 
@@ -296,11 +285,11 @@ export function BackupSettingsCard({
         </DialogContent>
       </Dialog>
 
-      {/* Restore Latest Backup Confirmation Dialog */}
+      {/* Restore Confirmation Dialog */}
       <Dialog
-        open={isRestoreDialogOpen}
+        open={Boolean(backupToRestore)}
         onOpenChange={(next) => {
-          if (!next && !isRestoring) setIsRestoreDialogOpen(false);
+          if (!next && !isRestoring) setBackupToRestore(null);
         }}
       >
         <DialogContent className="sm:max-w-[480px] p-6 sm:p-7 rounded-3xl" dir="rtl">
@@ -311,7 +300,7 @@ export function BackupSettingsCard({
               </div>
               <div>
                 <DialogTitle className="text-lg sm:text-xl font-extrabold text-foreground">
-                  تأكيد استعادة أحدث نسخة احتياطية
+                  تأكيد استعادة النسخة الاحتياطية
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground mt-0.5">
                   عملية حساسة لا يمكن التراجع عنها
@@ -322,7 +311,14 @@ export function BackupSettingsCard({
 
           <div className="space-y-4 pt-2 text-right">
             <div className="rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-xs sm:text-sm text-foreground leading-relaxed font-medium">
-              سيتم استعادة أحدث نسخة احتياطية محفوظة في الخلفية، وسيؤدي ذلك إلى استبدال البيانات الحالية ببيانات النسخة الاحتياطية. هل أنت متأكد من المتابعة؟
+              <p>
+                ستعود البيانات إلى ما كانت عليه في{" "}
+                <span className="font-extrabold">
+                  {backupToRestore && formatBackupDate(backupToRestore.created_at)}
+                </span>
+                ، وسيُحذف كل ما أُضيف أو عُدّل بعدها.
+              </p>
+              <p className="mt-2">إن كنت قد تحتاج البيانات الحالية، فألغِ وأنشئ نسخة احتياطية منها أولاً.</p>
             </div>
 
             <div className="flex items-center justify-end gap-2.5">
@@ -330,7 +326,7 @@ export function BackupSettingsCard({
                 type="button"
                 variant="outline"
                 disabled={isRestoring}
-                onClick={() => setIsRestoreDialogOpen(false)}
+                onClick={() => setBackupToRestore(null)}
                 className="h-10 px-5 rounded-xl border-border font-bold text-xs sm:text-sm cursor-pointer"
               >
                 إلغاء
